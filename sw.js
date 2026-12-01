@@ -5,7 +5,7 @@
  *  - En localhost/127.0.0.1 siempre solicita recursos frescos (no-store) para desarrollo sin caché.
  *  - Nunca intercepta llamadas a la API de Google Gemini ni orígenes externos de IA.
  */
-const CACHE_NAME = "iching-pwa-v7";
+const CACHE_NAME = "iching-pwa-v8";
 
 const CORE_ASSETS = [
   "./",

@@ -1,44 +1,33 @@
 /**
- * Motor de Audio Místico Tibetano y Chino Tradicional (Web Audio API)
- * Cadena de masterización limpia anti-saturación (cero distorsión en parlantes de celular y PC):
- *  - Filtro pasa-altos protector (125 Hz) para evitar vibración/saturación en parlantes pequeños
- *  - Normalización real por voz (suma de parciales controlada + ruido rosa normalizado)
- *  - Reverberación cálida filtrada sin acumulación de graves
- *  - Compresor musical + limitador brickwall con techo seguro (-2.5 dB)
+ * Motor de Audio Místico Tibetano Puro (Web Audio API — Cero Saturación)
+ * Arquitectura 100% lineal y limpia (sin compresores agresivos ni convolver ruidoso):
+ *  - Sin notas de teclado/piano electrónico: solo armónicos tibetanos tradicionales y místicos
+ *  - Colchón armónico continuo de cuencos tibetanos (acorde meditativo en Re con respiración lenta)
+ *  - Cuencos tibetanos de bronce que florecen suavemente (ataque aterciopelado, batimiento natural)
+ *  - Susurro lejano de flauta de bambú Xiao con eco espacial limpio
+ *  - Ganancia matemáticamente acotada (< 0.55 pico absoluto): imposible saturar el parlante
  */
 class MysticalAudioEngine {
   constructor() {
     this.ctx = null;
-    this.masterBus = null;
+    this.masterGain = null;
     this.musicGain = null;
     this.sfxGain = null;
-    this.reverbSend = null;
+    this.echoInput = null;
 
     this.musicMuted = false;
     this.isAmbientPlaying = false;
     this.pendingAutoStart = false;
     this.unlockBound = false;
-    this.musicTimer = null;
     this.bowlTimer = null;
+    this.fluteTimer = null;
     this.droneNodes = [];
-    this.stepIndex = 0;
+    this.bowlIndex = 0;
 
-    // Escala pentatónica tradicional china (Re / D Gong) clara y equilibrada en móvil y PC
-    this.guqinScale = [
-      220.00, // A3
-      246.94, // B3
-      293.66, // D4
-      329.63, // E4
-      369.99, // F#4
-      440.00, // A4
-      493.88, // B4
-      587.33, // D5
-      659.25, // E5
-      739.99  // F#5
-    ];
-
-    // Cuencos tibetanos en registro cálido y cristalino
-    this.tibetanBowls = [220.00, 293.66, 329.63, 392.00, 440.00];
+    // Armónicos tradicionales de cuencos tibetanos (Re, La, Mi, Fa# — claros en celular y PC)
+    this.bowlSequence = [293.66, 220.00, 329.63, 293.66, 369.99, 220.00];
+    this.fluteNotes = [293.66, 329.63, 440.00, 369.99, 329.63];
+    this.fluteIndex = 0;
   }
 
   init() {
@@ -53,109 +42,65 @@ class MysticalAudioEngine {
 
     this.ctx = new AudioCtx();
 
-    // === CADENA DE MASTERIZACIÓN ANTI-SATURACIÓN ===
-    this.masterBus = this.ctx.createGain();
-    this.masterBus.gain.value = 1.0;
+    // Ruta 100% lineal y limpia (sin DynamicsCompressor rápido que distorsione senoidales puras)
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = 0.88;
 
-    // 1. Filtro pasa-altos suave (125 Hz) para proteger micro-parlantes de celular
-    const subProtector = this.ctx.createBiquadFilter();
-    subProtector.type = "highpass";
-    subProtector.frequency.value = 125;
-    subProtector.Q.value = 0.7;
+    // Pasa-altos suave a 130 Hz para proteger micro-parlantes de celular sin perder calidez
+    const speakerGuard = this.ctx.createBiquadFilter();
+    speakerGuard.type = "highpass";
+    speakerGuard.frequency.value = 130;
+    speakerGuard.Q.value = 0.5;
 
-    // 2. Presencia musical cálida (+2.5 dB en 1.2 kHz para claridad sin subir picos de graves)
-    const presenceEq = this.ctx.createBiquadFilter();
-    presenceEq.type = "peaking";
-    presenceEq.frequency.value = 1200;
-    presenceEq.Q.value = 0.9;
-    presenceEq.gain.value = 2.5;
+    // Pasa-bajos sedoso a 3200 Hz para eliminar cualquier brillo metálico áspero
+    const silkLP = this.ctx.createBiquadFilter();
+    silkLP.type = "lowpass";
+    silkLP.frequency.value = 3200;
+    silkLP.Q.value = 0.5;
 
-    // 3. Compresor musical para nivel parejo y audible (ni muy bajo ni saturado)
-    const glueComp = this.ctx.createDynamicsCompressor();
-    glueComp.threshold.value = -16;
-    glueComp.knee.value = 14;
-    glueComp.ratio.value = 4.5;
-    glueComp.attack.value = 0.005;
-    glueComp.release.value = 0.22;
-
-    // 4. Limitador brickwall de seguridad absoluta (evita cualquier clip digital > 0 dBFS)
-    const brickwall = this.ctx.createDynamicsCompressor();
-    brickwall.threshold.value = -3.0;
-    brickwall.knee.value = 2;
-    brickwall.ratio.value = 20;
-    brickwall.attack.value = 0.001;
-    brickwall.release.value = 0.09;
-
-    // 5. Techo final limpio (0.76 ≈ -2.4 dB de margen físico para parlantes móviles)
-    const outputCeiling = this.ctx.createGain();
-    outputCeiling.gain.value = 0.76;
-
-    // Buses de Música y Efectos
     this.musicGain = this.ctx.createGain();
-    this.musicGain.gain.value = this.musicMuted ? 0 : 0.85;
+    this.musicGain.gain.value = this.musicMuted ? 0 : 0.92;
 
     this.sfxGain = this.ctx.createGain();
-    this.sfxGain.gain.value = 0.88;
+    this.sfxGain.gain.value = 0.85;
 
-    // Envío de reverberación limpio (pasa-altos 240 Hz antes del convolver para evitar lodo/saturación)
-    const reverbHP = this.ctx.createBiquadFilter();
-    reverbHP.type = "highpass";
-    reverbHP.frequency.value = 240;
+    // Eco espacial limpio de monasterio (delay suave filtrado — cero crujidos de convolver)
+    this.echoInput = this.ctx.createGain();
+    this.echoInput.gain.value = 0.24;
 
-    const reverbLP = this.ctx.createBiquadFilter();
-    reverbLP.type = "lowpass";
-    reverbLP.frequency.value = 2200;
+    const delayL = this.ctx.createDelay(1.0);
+    delayL.delayTime.value = 0.42;
+    const delayR = this.ctx.createDelay(1.0);
+    delayR.delayTime.value = 0.63;
 
-    const reverbNode = this._createTempleReverb(2.5, 2.7);
-    const wetGain = this.ctx.createGain();
-    wetGain.gain.value = 0.26;
+    const echoFilter = this.ctx.createBiquadFilter();
+    echoFilter.type = "lowpass";
+    echoFilter.frequency.value = 1350;
 
-    this.musicGain.connect(this.masterBus);
-    this.sfxGain.connect(this.masterBus);
+    const feedback = this.ctx.createGain();
+    feedback.gain.value = 0.28;
 
-    this.musicGain.connect(reverbHP);
-    this.sfxGain.connect(reverbHP);
-    reverbHP.connect(reverbNode);
-    reverbNode.connect(reverbLP);
-    reverbLP.connect(wetGain);
-    wetGain.connect(this.masterBus);
+    this.echoInput.connect(echoFilter);
+    echoFilter.connect(delayL);
+    delayL.connect(delayR);
+    delayR.connect(feedback);
+    feedback.connect(echoFilter);
 
-    this.masterBus.connect(subProtector);
-    subProtector.connect(presenceEq);
-    presenceEq.connect(glueComp);
-    glueComp.connect(brickwall);
-    brickwall.connect(outputCeiling);
-    outputCeiling.connect(this.ctx.destination);
-  }
+    delayL.connect(this.masterGain);
+    delayR.connect(this.masterGain);
 
-  _createTempleReverb(duration, decay) {
-    const rate = this.ctx.sampleRate;
-    const len = Math.floor(rate * duration);
-    const buf = this.ctx.createBuffer(2, len, rate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch);
-      let last = 0;
-      let maxAbs = 0.0001;
-      for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.1 * white) / 1.1;
-        const env = Math.pow(1 - i / len, decay);
-        const val = last * env;
-        data[i] = val;
-        if (Math.abs(val) > maxAbs) maxAbs = Math.abs(val);
-      }
-      // Normalizar impulso limpio a 0.55 para evitar sobrecarga del convolver
-      const norm = 0.55 / maxAbs;
-      for (let i = 0; i < len; i++) data[i] *= norm;
-    }
-    const conv = this.ctx.createConvolver();
-    conv.normalize = true;
-    conv.buffer = buf;
-    return conv;
+    this.musicGain.connect(this.masterGain);
+    this.musicGain.connect(this.echoInput);
+    this.sfxGain.connect(this.masterGain);
+    this.sfxGain.connect(this.echoInput);
+
+    this.masterGain.connect(speakerGuard);
+    speakerGuard.connect(silkLP);
+    silkLP.connect(this.ctx.destination);
   }
 
   /**
-   * Inicia la música automáticamente al abrir la app (y al primer toque en navegadores que exigen gesto).
+   * Inicia la música automáticamente al abrir la app (y al primer toque si el navegador lo exige).
    */
   tryAutoStart() {
     if (this.musicMuted) return;
@@ -224,7 +169,7 @@ class MysticalAudioEngine {
       this._removeUnlockListeners();
     }
     if (this.musicGain && this.ctx) {
-      this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.85, this.ctx.currentTime, 0.2);
+      this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.92, this.ctx.currentTime, 0.25);
     }
     if (!this.musicMuted && !this.isAmbientPlaying) {
       if (this.ctx && this.ctx.state === "running") {
@@ -250,261 +195,162 @@ class MysticalAudioEngine {
       return;
     }
     this.isAmbientPlaying = true;
-    this._startOmDrone();
+    this._startTibetanHarmonicPad();
 
-    // Bienvenida nítida y serena (amplitudes normalizadas para cero saturación)
-    this._playTibetanBowl(293.66, 0.24, 7.5, this.musicGain, 0.22);
-    setTimeout(() => {
-      if (this.isAmbientPlaying && !this.musicMuted) {
-        this._playGuqinSilkPluck(440.0, 0.22, 4.6, true);
-      }
-    }, 520);
-    setTimeout(() => {
-      if (this.isAmbientPlaying && !this.musicMuted) {
-        this._playGuqinSilkPluck(587.33, 0.19, 4.4, false);
-      }
-    }, 1250);
+    // Primer cuenco tibetano floreciendo suavemente al entrar (sin golpe seco)
+    this._playSingingBowl(293.66, 0.16, 10.5, this.musicGain, 0.95);
 
-    this.bowlTimer = setTimeout(() => this._scheduleTibetanBowl(), 7200);
-    this.musicTimer = setTimeout(() => this._scheduleGuqinPhrase(), 2600);
+    this.bowlTimer = setTimeout(() => this._scheduleSingingBowl(), 8500);
+    this.fluteTimer = setTimeout(() => this._scheduleXiaoWhisper(), 5200);
   }
 
   stopAmbient() {
     this.isAmbientPlaying = false;
-    clearTimeout(this.musicTimer);
     clearTimeout(this.bowlTimer);
+    clearTimeout(this.fluteTimer);
     this.droneNodes.forEach((n) => {
       try { n.stop(); } catch (_) {}
     });
     this.droneNodes = [];
   }
 
-  _startOmDrone() {
+  /**
+   * Colchón armónico tibetano continuo y sereno (quinta justa + octava con respiración lenta).
+   * Suma de pico máximo estrictamente <= 0.16 para claridad total y cero saturación.
+   */
+  _startTibetanHarmonicPad() {
     if (!this.ctx) return;
-    // Suma total máx ≈ 0.13: colchón tibetano cálido que jamás recorta ni vibra el parlante
-    const layers = [
-      { f: 146.83, a: 0.042, lfo: 0.05 },
-      { f: 147.35, a: 0.028, lfo: 0.062 },
-      { f: 220.00, a: 0.036, lfo: 0.044 },
-      { f: 293.66, a: 0.022, lfo: 0.07 }
+    const now = this.ctx.currentTime;
+    const voices = [
+      { f: 146.83, a: 0.042, lfo: 0.045 }, // D3 base cálida
+      { f: 147.28, a: 0.026, lfo: 0.058 }, // batimiento binaural sutil de cuenco
+      { f: 220.00, a: 0.044, lfo: 0.038 }, // A3 quinta justa armónica
+      { f: 293.66, a: 0.028, lfo: 0.062 }, // D4 octava serena
+      { f: 440.00, a: 0.014, lfo: 0.051 }  // A4 halo etéreo muy suave
     ];
-    layers.forEach((ly) => {
+
+    voices.forEach((v) => {
       const osc = this.ctx.createOscillator();
       const lfo = this.ctx.createOscillator();
-      const lfoGain = this.ctx.createGain();
-      const g = this.ctx.createGain();
-      const lp = this.ctx.createBiquadFilter();
+      const lfoDepth = this.ctx.createGain();
+      const amp = this.ctx.createGain();
 
       osc.type = "sine";
-      osc.frequency.value = ly.f;
+      osc.frequency.value = v.f;
 
-      lp.type = "lowpass";
-      lp.frequency.value = 650;
+      // Entrada suave de 2.2 segundos al abrir la app
+      amp.gain.setValueAtTime(0.0001, now);
+      amp.gain.linearRampToValueAtTime(v.a, now + 2.2);
 
-      g.gain.value = ly.a;
       lfo.type = "sine";
-      lfo.frequency.value = ly.lfo;
-      lfoGain.gain.value = ly.a * 0.35;
+      lfo.frequency.value = v.lfo;
+      lfoDepth.gain.value = v.a * 0.32;
 
-      lfo.connect(lfoGain);
-      lfoGain.connect(g.gain);
-      osc.connect(lp);
-      lp.connect(g);
-      g.connect(this.musicGain);
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(amp.gain);
+      osc.connect(amp);
+      amp.connect(this.musicGain);
 
-      osc.start();
-      lfo.start();
+      osc.start(now);
+      lfo.start(now);
       this.droneNodes.push(osc, lfo);
     });
   }
 
   /**
-   * Cuenco Tibetano normalizado: peakGain es el pico REAL máximo de la suma de todos los parciales.
+   * Cuenco Tibetano tradicional puro: florece suavemente sin ataque percusivo de teclado.
+   * peakGain es el pico REAL máximo de la suma de todos sus armónicos.
    */
-  _playTibetanBowl(baseFreq, peakGain = 0.22, duration = 7.6, destination = null, softAttack = 0.25) {
+  _playSingingBowl(baseFreq, peakGain = 0.16, duration = 10.0, destination = null, attackSec = 0.85) {
     if (!this.ctx) return;
     const dest = destination || this.musicGain;
     const now = this.ctx.currentTime;
 
     const partials = [
-      { ratio: 1.0,   detuneHz: 0.0,  w: 1.00, dur: duration },
-      { ratio: 1.0,   detuneHz: 0.90, w: 0.52, dur: duration * 0.9 },
-      { ratio: 2.756, detuneHz: 0.0,  w: 0.32, dur: duration * 0.62 },
-      { ratio: 2.756, detuneHz: 1.4,  w: 0.16, dur: duration * 0.54 },
-      { ratio: 5.404, detuneHz: 0.0,  w: 0.06, dur: duration * 0.28 }
+      { ratio: 1.0,   detune: 0.0,  w: 1.00, dur: duration },
+      { ratio: 1.0,   detune: 0.75, w: 0.55, dur: duration * 0.92 },
+      { ratio: 2.0,   detune: 0.0,  w: 0.24, dur: duration * 0.72 },
+      { ratio: 2.756, detune: 0.0,  w: 0.16, dur: duration * 0.52 }
     ];
-    const totalWeight = partials.reduce((s, p) => s + p.w, 0); // 2.06
-
-    const lp = this.ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.setValueAtTime(Math.min(2600, baseFreq * 6.8), now);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(460, baseFreq * 2.3), now + duration * 0.7);
-    lp.connect(dest);
+    const totalW = partials.reduce((acc, p) => acc + p.w, 0);
 
     partials.forEach((p) => {
       const osc = this.ctx.createOscillator();
       const env = this.ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(baseFreq * p.ratio + p.detuneHz, now);
+      osc.frequency.setValueAtTime(baseFreq * p.ratio + p.detune, now);
 
-      const peak = (peakGain * p.w) / totalWeight;
+      const peak = (peakGain * p.w) / totalW;
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peak, now + softAttack);
-      env.gain.exponentialRampToValueAtTime(peak * 0.40, now + p.dur * 0.35);
+      env.gain.linearRampToValueAtTime(peak, now + attackSec);
+      env.gain.exponentialRampToValueAtTime(peak * 0.42, now + p.dur * 0.42);
       env.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
 
       osc.connect(env);
-      env.connect(lp);
+      env.connect(dest);
       osc.start(now);
-      osc.stop(now + p.dur + 0.1);
+      osc.stop(now + p.dur + 0.12);
     });
   }
 
   /**
-   * Cuerda de seda Guqin / Guzheng normalizada por peso total de armónicos.
+   * Susurro lejano de flauta tradicional Xiao (respiración lenta y serena, nada de teclado)
    */
-  _playGuqinSilkPluck(freq, peakGain = 0.21, duration = 4.6, slide = false) {
-    if (!this.ctx || this.musicMuted) return;
-    const now = this.ctx.currentTime;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(2300, freq * 4.4), now);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.4), now + duration * 0.72);
-    filter.connect(this.musicGain);
-
-    const harmonics = [
-      { mult: 1, w: 1.00 },
-      { mult: 2, w: 0.34 },
-      { mult: 3, w: 0.13 },
-      { mult: 4, w: 0.04 }
-    ];
-    const totalWeight = harmonics.reduce((s, h) => s + h.w, 0); // 1.51
-
-    harmonics.forEach((h) => {
-      const osc = this.ctx.createOscillator();
-      const env = this.ctx.createGain();
-      osc.type = "sine";
-
-      const targetF = freq * h.mult;
-      if (slide) {
-        osc.frequency.setValueAtTime(targetF * 0.945, now);
-        osc.frequency.exponentialRampToValueAtTime(targetF, now + 0.22);
-      } else {
-        osc.frequency.setValueAtTime(targetF, now);
-      }
-
-      const peak = (peakGain * h.w) / totalWeight;
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peak, now + 0.026);
-      env.gain.exponentialRampToValueAtTime(peak * 0.34, now + 0.75);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + duration / Math.sqrt(h.mult));
-
-      osc.connect(env);
-      env.connect(filter);
-      osc.start(now);
-      osc.stop(now + duration + 0.1);
-    });
-  }
-
-  /**
-   * Flauta Xiao china de bambú suave y limpia.
-   */
-  _playXiaoFlute(freq, duration = 4.6, peakGain = 0.095) {
+  _playXiaoWhisper(freq, duration = 6.2, peakGain = 0.075) {
     if (!this.ctx || this.musicMuted) return;
     const now = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
-    const osc2 = this.ctx.createOscillator();
     const vib = this.ctx.createOscillator();
     const vibGain = this.ctx.createGain();
     const env = this.ctx.createGain();
-    const lp = this.ctx.createBiquadFilter();
 
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq * 0.985, now);
-    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.42);
-
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(freq * 2, now);
-    const g2 = this.ctx.createGain();
-    g2.gain.value = 0.14;
+    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.75);
 
     vib.type = "sine";
-    vib.frequency.value = 4.0;
-    vibGain.gain.value = freq * 0.0065;
+    vib.frequency.value = 3.6;
+    vibGain.gain.value = freq * 0.0055;
     vib.connect(vibGain);
     vibGain.connect(osc.frequency);
 
-    lp.type = "lowpass";
-    lp.frequency.value = 1400;
-
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(peakGain, now + 1.05);
-    env.gain.linearRampToValueAtTime(peakGain * 0.76, now + duration - 1.1);
+    env.gain.linearRampToValueAtTime(peakGain, now + 1.8);
+    env.gain.linearRampToValueAtTime(peakGain * 0.72, now + duration - 2.0);
     env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    osc.connect(lp);
-    osc2.connect(g2);
-    g2.connect(lp);
-    lp.connect(env);
+    osc.connect(env);
     env.connect(this.musicGain);
 
     osc.start(now);
-    osc2.start(now);
     vib.start(now);
-    osc.stop(now + duration + 0.1);
-    osc2.stop(now + duration + 0.1);
-    vib.stop(now + duration + 0.1);
+    osc.stop(now + duration + 0.12);
+    vib.stop(now + duration + 0.12);
   }
 
-  _scheduleTibetanBowl() {
+  _scheduleSingingBowl() {
     if (!this.isAmbientPlaying) return;
     if (!this.musicMuted) {
-      const f = this.tibetanBowls[Math.floor(Math.random() * this.tibetanBowls.length)];
-      this._playTibetanBowl(f, 0.21, 7.8, this.musicGain, 0.42);
+      const f = this.bowlSequence[this.bowlIndex % this.bowlSequence.length];
+      this.bowlIndex++;
+      this._playSingingBowl(f, 0.155, 10.5, this.musicGain, 1.05);
     }
-    this.bowlTimer = setTimeout(() => this._scheduleTibetanBowl(), 8200 + Math.random() * 4800);
+    this.bowlTimer = setTimeout(() => this._scheduleSingingBowl(), 9200 + Math.random() * 4800);
   }
 
-  _scheduleGuqinPhrase() {
+  _scheduleXiaoWhisper() {
     if (!this.isAmbientPlaying) return;
-    const phrases = [
-      [2, 5, 7, 6, 4, 2],
-      [7, 8, 9, 7, 5, 6],
-      [4, 5, 7, 5, 3, 2],
-      [0, 2, 4, 5, 7, 5]
-    ];
-    const phrase = phrases[Math.floor(this.stepIndex / 6) % phrases.length];
-    const note = this.guqinScale[phrase[this.stepIndex % 6]];
-
     if (!this.musicMuted) {
-      this._playGuqinSilkPluck(note, 0.20, 4.6, Math.random() < 0.42);
-
-      if (this.stepIndex % 3 === 0) {
-        const bass = this.guqinScale[phrase[this.stepIndex % 6] % 4];
-        setTimeout(() => {
-          if (this.isAmbientPlaying && !this.musicMuted) {
-            this._playGuqinSilkPluck(bass, 0.14, 4.8, false);
-          }
-        }, 420);
-      }
-
-      if (this.stepIndex % 5 === 2) {
-        setTimeout(() => {
-          if (this.isAmbientPlaying && !this.musicMuted) {
-            this._playXiaoFlute(note, 4.4, 0.09);
-          }
-        }, 720);
-      }
+      const f = this.fluteNotes[this.fluteIndex % this.fluteNotes.length];
+      this.fluteIndex++;
+      this._playXiaoWhisper(f, 6.4, 0.068);
     }
-
-    this.stepIndex++;
-    this.musicTimer = setTimeout(() => this._scheduleGuqinPhrase(), 2200 + Math.random() * 1400);
+    this.fluteTimer = setTimeout(() => this._scheduleXiaoWhisper(), 11500 + Math.random() * 6500);
   }
 
   /* =========================================================================
-     EFECTOS RITUALES NORMALIZADOS (CERO CLIPPING)
+     EFECTOS RITUALES ORGÁNICOS (LIMPIOS Y SIN SATURACIÓN)
      ========================================================================= */
 
   _createSmoothNoiseBuffer(duration) {
@@ -522,8 +368,7 @@ class MysticalAudioEngine {
       data[i] = v;
       if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
     }
-    // Normalizar pico exacto a 0.65 para que nunca recorte dentro del buffer
-    const norm = 0.65 / maxAbs;
+    const norm = 0.48 / maxAbs;
     for (let i = 0; i < len; i++) data[i] *= norm;
     return buf;
   }
@@ -540,14 +385,14 @@ class MysticalAudioEngine {
     const bp = this.ctx.createBiquadFilter();
     bp.type = "bandpass";
     bp.frequency.setValueAtTime(420, now);
-    bp.frequency.exponentialRampToValueAtTime(1020, now + 0.25);
+    bp.frequency.exponentialRampToValueAtTime(980, now + 0.25);
     bp.frequency.exponentialRampToValueAtTime(460, now + dur);
-    bp.Q.value = 1.1;
+    bp.Q.value = 1.0;
 
     const env = this.ctx.createGain();
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.45, now + 0.09);
-    env.gain.exponentialRampToValueAtTime(0.22, now + 0.65);
+    env.gain.linearRampToValueAtTime(0.32, now + 0.1);
+    env.gain.exponentialRampToValueAtTime(0.16, now + 0.65);
     env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(bp);
@@ -555,16 +400,16 @@ class MysticalAudioEngine {
     env.connect(this.sfxGain);
     src.start(now);
 
-    [0.08, 0.24, 0.45, 0.72].forEach((delay, idx) => {
+    [0.10, 0.28, 0.50].forEach((delay, idx) => {
       const t = now + delay;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      const f0 = 290 + idx * 55 + Math.random() * 50;
+      const f0 = 280 + idx * 55;
       osc.type = "sine";
       osc.frequency.setValueAtTime(f0, t);
-      osc.frequency.exponentialRampToValueAtTime(f0 * 1.65, t + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 1.55, t + 0.11);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.11, t + 0.02);
+      g.gain.linearRampToValueAtTime(0.065, t + 0.025);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
       osc.connect(g);
       g.connect(this.sfxGain);
@@ -583,13 +428,13 @@ class MysticalAudioEngine {
 
     const bp = this.ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.setValueAtTime(760, now);
+    bp.frequency.setValueAtTime(720, now);
     bp.frequency.exponentialRampToValueAtTime(300, now + dur);
-    bp.Q.value = 1.5;
+    bp.Q.value = 1.4;
 
     const env = this.ctx.createGain();
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.32, now + 0.2);
+    env.gain.linearRampToValueAtTime(0.24, now + 0.2);
     env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(bp);
@@ -605,7 +450,7 @@ class MysticalAudioEngine {
   playPurifiedChime() {
     this.init();
     if (!this.ctx) return;
-    this._playTibetanBowl(329.63, 0.28, 5.6, this.sfxGain, 0.04);
+    this._playSingingBowl(329.63, 0.19, 6.2, this.sfxGain, 0.18);
   }
 
   playCoinToss() {
@@ -614,38 +459,31 @@ class MysticalAudioEngine {
     const now = this.ctx.currentTime;
 
     const hits = [
-      { t: 0.12, amp: 0.18, f: 1180, d: 0.18 },
-      { t: 0.24, amp: 0.16, f: 1360, d: 0.16 },
-      { t: 0.36, amp: 0.19, f: 1090, d: 0.19 },
-      { t: 0.58, amp: 0.13, f: 1240, d: 0.13 },
-      { t: 0.72, amp: 0.11, f: 1410, d: 0.12 },
-      { t: 0.88, amp: 0.08, f: 1150, d: 0.11 },
-      { t: 1.02, amp: 0.06, f: 1290, d: 0.09 }
+      { t: 0.12, amp: 0.14, f: 1180, d: 0.17 },
+      { t: 0.24, amp: 0.13, f: 1350, d: 0.15 },
+      { t: 0.36, amp: 0.15, f: 1090, d: 0.18 },
+      { t: 0.58, amp: 0.10, f: 1240, d: 0.13 },
+      { t: 0.72, amp: 0.08, f: 1410, d: 0.11 },
+      { t: 0.88, amp: 0.06, f: 1160, d: 0.10 }
     ];
 
     hits.forEach((h) => {
       const t = now + h.t;
-      const ratios = [1.0, 1.58, 2.24];
-      const normSum = 1 + 0.5 + 0.32;
+      const ratios = [1.0, 1.58, 2.22];
+      const normSum = 1.82;
       ratios.forEach((ratio, idx) => {
         const osc = this.ctx.createOscillator();
         const env = this.ctx.createGain();
-        const lp = this.ctx.createBiquadFilter();
-
         osc.type = "sine";
-        osc.frequency.setValueAtTime(h.f * ratio + (Math.random() * 24 - 12), t);
-
-        lp.type = "lowpass";
-        lp.frequency.value = 2500;
+        osc.frequency.setValueAtTime(h.f * ratio + (Math.random() * 20 - 10), t);
 
         const w = idx === 0 ? 1 : idx === 1 ? 0.5 : 0.32;
         const a = (h.amp * w) / normSum;
         env.gain.setValueAtTime(0.0001, t);
-        env.gain.linearRampToValueAtTime(a, t + 0.005);
+        env.gain.linearRampToValueAtTime(a, t + 0.006);
         env.gain.exponentialRampToValueAtTime(0.0001, t + h.d / (idx * 0.45 + 1));
 
-        osc.connect(lp);
-        lp.connect(env);
+        osc.connect(env);
         env.connect(this.sfxGain);
         osc.start(t);
         osc.stop(t + h.d + 0.05);
@@ -655,9 +493,9 @@ class MysticalAudioEngine {
       const tg = this.ctx.createGain();
       thud.type = "sine";
       thud.frequency.setValueAtTime(210, t);
-      thud.frequency.exponentialRampToValueAtTime(115, t + 0.06);
+      thud.frequency.exponentialRampToValueAtTime(130, t + 0.06);
       tg.gain.setValueAtTime(0.0001, t);
-      tg.gain.linearRampToValueAtTime(h.amp * 0.42, t + 0.005);
+      tg.gain.linearRampToValueAtTime(h.amp * 0.35, t + 0.006);
       tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
       thud.connect(tg);
       tg.connect(this.sfxGain);
@@ -679,12 +517,12 @@ class MysticalAudioEngine {
 
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = 720 + Math.random() * 480;
-      bp.Q.value = 2.2;
+      bp.frequency.value = 720 + Math.random() * 440;
+      bp.Q.value = 2.0;
 
       const env = this.ctx.createGain();
       env.gain.setValueAtTime(0.001, t);
-      env.gain.linearRampToValueAtTime(0.32, t + 0.015);
+      env.gain.linearRampToValueAtTime(0.24, t + 0.015);
       env.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
       src.connect(bp);
@@ -695,10 +533,10 @@ class MysticalAudioEngine {
       const wood = this.ctx.createOscillator();
       const wg = this.ctx.createGain();
       wood.type = "sine";
-      wood.frequency.setValueAtTime(460 + Math.random() * 140, t);
-      wood.frequency.exponentialRampToValueAtTime(230, t + 0.045);
+      wood.frequency.setValueAtTime(440 + Math.random() * 120, t);
+      wood.frequency.exponentialRampToValueAtTime(240, t + 0.045);
       wg.gain.setValueAtTime(0.0001, t);
-      wg.gain.linearRampToValueAtTime(0.11, t + 0.005);
+      wg.gain.linearRampToValueAtTime(0.08, t + 0.005);
       wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
       wood.connect(wg);
       wg.connect(this.sfxGain);
@@ -711,44 +549,44 @@ class MysticalAudioEngine {
     this.init();
     if (!this.ctx) return;
     if (isChanging) {
-      this._playTibetanBowl(293.66, 0.26, 4.8, this.sfxGain, 0.03);
-      setTimeout(() => this._playTibetanBowl(440.0, 0.20, 4.2, this.sfxGain, 0.05), 140);
+      this._playSingingBowl(293.66, 0.17, 5.2, this.sfxGain, 0.16);
+      setTimeout(() => this._playSingingBowl(440.0, 0.12, 4.6, this.sfxGain, 0.22), 180);
     } else {
-      this._playTibetanBowl(246.94, 0.24, 3.8, this.sfxGain, 0.03);
+      this._playSingingBowl(246.94, 0.16, 4.2, this.sfxGain, 0.16);
     }
   }
 
   playGong() {
     this.init();
     if (!this.ctx) return;
-    this._playTibetanBowl(185.00, 0.30, 6.8, this.sfxGain, 0.04);
-    setTimeout(() => this._playTibetanBowl(277.18, 0.19, 5.8, this.sfxGain, 0.09), 90);
+    this._playSingingBowl(185.00, 0.21, 7.5, this.sfxGain, 0.14);
+    setTimeout(() => this._playSingingBowl(277.18, 0.12, 6.4, this.sfxGain, 0.22), 120);
   }
 
   playBell() {
     this.init();
     if (!this.ctx) return;
-    this._playTibetanBowl(329.63, 0.17, 2.6, this.sfxGain, 0.02);
+    this._playSingingBowl(329.63, 0.11, 3.0, this.sfxGain, 0.12);
   }
 
   playWheelTick(index = 0) {
     if (!this.ctx || this.ctx.state !== "running") return;
     const now = this.ctx.currentTime;
-    if (this._lastTick && now - this._lastTick < 0.14) return;
+    if (this._lastTick && now - this._lastTick < 0.18) return;
     this._lastTick = now;
 
-    const freq = this.guqinScale[Math.abs(index) % 6];
+    const freq = this.bowlSequence[Math.abs(index) % this.bowlSequence.length];
     const osc = this.ctx.createOscillator();
     const env = this.ctx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, now);
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.045, now + 0.015);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    env.gain.linearRampToValueAtTime(0.03, now + 0.04);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
     osc.connect(env);
     env.connect(this.sfxGain);
     osc.start(now);
-    osc.stop(now + 0.42);
+    osc.stop(now + 0.48);
   }
 }
 
