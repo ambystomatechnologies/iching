@@ -288,24 +288,24 @@
       window.mysticalAudio.setVolume(Number(slider.value) / 100);
     });
 
-    // Modal de configuración de clave API
+    // Modal de configuración del servidor proxy seguro (DeepSeek / Cloudflare Worker)
     const modal = $("settings-modal");
     const input = $("settings-api-input");
     const status = $("settings-key-status");
 
-    function refreshKeyStatus() {
-      const custom = localStorage.getItem(window.ICHING_CONFIG.STORAGE_KEY_API);
+    function refreshProxyStatus() {
+      const custom = localStorage.getItem(window.ICHING_CONFIG.STORAGE_KEY_PROXY);
       if (custom && custom.trim()) {
-        status.textContent = "● Usando tu clave API personalizada guardada localmente.";
+        status.textContent = "● Usando URL de proxy personalizada guardada en este navegador.";
         input.value = custom;
       } else {
-        status.textContent = "● Clave API predeterminada activa y lista (js/config.js).";
+        status.textContent = "● Conectado al proxy seguro de DeepSeek en Cloudflare (clave cifrada en servidor).";
         input.value = "";
       }
     }
 
     $("btn-open-settings").addEventListener("click", () => {
-      refreshKeyStatus();
+      refreshProxyStatus();
       modal.classList.add("open");
     });
 
@@ -316,12 +316,15 @@
 
     $("btn-save-settings").addEventListener("click", () => {
       const val = input.value.trim();
-      if (val) {
-        localStorage.setItem(window.ICHING_CONFIG.STORAGE_KEY_API, val);
-        showToast("Clave API personalizada guardada en este navegador.");
+      if (val && /^https?:\/\//i.test(val)) {
+        localStorage.setItem(window.ICHING_CONFIG.STORAGE_KEY_PROXY, val.replace(/\/+$/, ""));
+        showToast("URL de servidor proxy personalizada guardada.");
+      } else if (!val) {
+        localStorage.removeItem(window.ICHING_CONFIG.STORAGE_KEY_PROXY);
+        showToast("Se restauró el proxy seguro predeterminado.");
       } else {
-        localStorage.removeItem(window.ICHING_CONFIG.STORAGE_KEY_API);
-        showToast("Se restauró la clave API predeterminada.");
+        showToast("Ingresa una URL válida que empiece por https://", true);
+        return;
       }
       modal.classList.remove("open");
     });
@@ -1367,7 +1370,7 @@
         </div>
       `;
       $("btn-retry-confucius").addEventListener("click", summonConfuciusInitial);
-      showToast("Error al consultar la API de Gemini. Puedes reintentar.", true);
+      showToast("Error al consultar al Maestro Confucio. Puedes reintentar.", true);
     } finally {
       setConfuciusThinking(false);
     }

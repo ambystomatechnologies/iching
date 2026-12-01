@@ -1,5 +1,5 @@
 /**
- * Maestro Confucio — Intérprete Sabio con IA (Google Gemini API)
+ * Maestro Confucio — Intérprete Sabio con IA (DeepSeek vía Cloudflare Worker seguro)
  * Mantiene el contexto completo de la tirada del I Ching, los textos digitalizados
  * de Richard Wilhelm, la pregunta y detalles personales del consultante,
  * y toda la conversación posterior en múltiples turnos.
@@ -7,7 +7,7 @@
 class ConfuciusOracle {
   constructor() {
     this.systemInstruction = "";
-    this.chatHistory = []; // Array de { role: "user" | "model", text: string }
+    this.chatHistory = []; // Array de { role: "user" | "assistant", text: string, displayHidden?: boolean }
     this.readingContext = null;
     this.isThinking = false;
     this.activeModel = null;
@@ -156,93 +156,73 @@ Por favor, te pido una interpretación completa, generosa, clara y profundamente
     }
     this.isThinking = true;
 
-    const apiKey = window.getGeminiApiKey();
-    if (!apiKey) {
+    const proxyUrl = window.getConfuciusProxyUrl();
+    if (!proxyUrl) {
       this.isThinking = false;
-      throw new Error("No se encontró una clave API de Gemini configurada.");
+      throw new Error("No se encontró una URL de servidor proxy configurada.");
     }
 
-    // Armar el historial en formato Gemini API
-    const contents = this.chatHistory.map((msg) => ({
-      role: msg.role,
-      parts: [{ text: msg.text }]
-    }));
-    contents.push({
-      role: "user",
-      parts: [{ text: userText }]
-    });
+    // Construir conversación completa en formato OpenAI/DeepSeek (system + historial + turno actual)
+    const messages = [
+      { role: "system", content: this.systemInstruction },
+      ...this.chatHistory.map((msg) => ({
+        role: msg.role === "user" ? "user" : "assistant",
+        content: msg.text
+      })),
+      { role: "user", content: userText }
+    ];
 
+    const gen = window.ICHING_CONFIG.GENERATION_CONFIG || {};
     const body = {
-      system_instruction: {
-        parts: [{ text: this.systemInstruction }]
-      },
-      contents,
-      generationConfig: window.ICHING_CONFIG.GENERATION_CONFIG
+      model: window.ICHING_CONFIG.DEEPSEEK_MODEL || "deepseek-chat",
+      messages,
+      temperature: typeof gen.temperature === "number" ? gen.temperature : 0.85,
+      max_tokens: gen.max_tokens || 6144
     };
 
-    const models = window.ICHING_CONFIG.GEMINI_MODELS || ["gemini-2.5-flash"];
-    let lastError = null;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 90000);
 
     try {
-      for (const model of models) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-          model
-        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(proxyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
-        try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            const msg = data?.error?.message || `HTTP ${res.status}`;
-            lastError = new Error(`[${model}] ${msg}`);
-            // Si es error de cuota/modelo no encontrado/saturado, probar siguiente modelo
-            if (res.status === 404 || res.status === 429 || res.status >= 500) {
-              continue;
-            }
-            throw lastError;
-          }
-
-          const candidate = data?.candidates?.[0];
-          const text =
-            candidate?.content?.parts
-              ?.filter((p) => !p.thought)
-              .map((p) => p.text || "")
-              .join("") || "";
-          if (!text.trim()) {
-            lastError = new Error(`Respuesta vacía recibida desde ${model}`);
-            continue;
-          }
-
-          this.activeModel = model;
-          // Guardar turno completo en historial para mantener el contexto
-          this.chatHistory.push({
-            role: "user",
-            text: userText,
-            displayHidden: isInitial
-          });
-          this.chatHistory.push({
-            role: "model",
-            text: text.trim()
-          });
-
-          return text.trim();
-        } catch (err) {
-          lastError = err;
-        } finally {
-          clearTimeout(timeoutId);
-        }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const errMsg = data?.error?.message || data?.error || `Error del servidor HTTP ${res.status}`;
+        throw new Error(errMsg);
       }
-      throw lastError || new Error("No fue posible conectar con el oráculo de Confucio.");
+
+      const text = (data?.reply || "").trim();
+      if (!text) {
+        throw new Error("Se recibió una respuesta vacía desde el servidor de Confucio.");
+      }
+
+      this.activeModel = data?.model || body.model;
+
+      // Guardar ambos turnos en el historial para preservar el contexto de toda la charla
+      this.chatHistory.push({
+        role: "user",
+        text: userText,
+        displayHidden: isInitial
+      });
+      this.chatHistory.push({
+        role: "assistant",
+        text
+      });
+
+      return text;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("La consulta tardó demasiado en responder. Por favor, intenta nuevamente.");
+      }
+      throw err;
     } finally {
+      clearTimeout(timeoutId);
       this.isThinking = false;
     }
   }
@@ -252,8 +232,7 @@ Por favor, te pido una interpretación completa, generosa, clara y profundamente
    */
   static renderMarkdown(md) {
     if (!md) return "";
-    // Escapar HTML por seguridad
-    let safe = md
+    const safe = md
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
@@ -276,7 +255,7 @@ Por favor, te pido una interpretación completa, generosa, clara y profundamente
         .replace(/`([^`]+)`/g, "<code>$1</code>");
     };
 
-    for (let rawLine of lines) {
+    for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line) {
         closeLists();

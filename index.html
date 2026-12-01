@@ -66,7 +66,7 @@
           <button class="icon-btn" id="btn-toggle-mute" title="Silenciar todo">🔊</button>
           <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="55" aria-label="Volumen" />
         </div>
-        <button class="icon-btn" id="btn-open-settings" title="Configuración de API Gemini">⚙</button>
+        <button class="icon-btn" id="btn-open-settings" title="Configuración del servidor IA (DeepSeek)">⚙</button>
       </div>
     </header>
 
@@ -449,16 +449,16 @@
     </main>
   </div>
 
-  <!-- ==================== MODAL DE CONFIGURACIÓN API ==================== -->
+  <!-- ==================== MODAL DE CONFIGURACIÓN IA ==================== -->
   <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="mystic-card modal-box">
-      <div class="section-kicker">Configuración de Inteligencia Artificial</div>
-      <h3 id="settings-title" class="section-title" style="font-size:1.35rem;">Clave API de Google Gemini</h3>
+      <div class="section-kicker">Conexión Segura · DeepSeek AI</div>
+      <h3 id="settings-title" class="section-title" style="font-size:1.35rem;">Servidor Proxy del Maestro Confucio</h3>
       <p style="color:var(--text-warm); font-size:0.9rem; margin-top:0;">
-        La aplicación incluye una clave API preconfigurada en <code>js/config.js</code> lista para usar. Si deseas utilizar tu propia clave personal (se guarda únicamente en tu navegador), puedes ingresarla aquí.
+        La aplicación se conecta de forma segura a <strong>DeepSeek</strong> mediante tu Cloudflare Worker sin exponer ninguna clave API en el navegador. Si alguna vez despliegas otro Worker, puedes cambiar su URL aquí.
       </p>
-      <label class="field-label" for="settings-api-input">Clave API Personalizada (opcional)</label>
-      <input type="password" id="settings-api-input" class="mystic-input" style="font-size:0.95rem; padding:10px 14px;" placeholder="AIzaSy... (dejar vacío para usar la clave predeterminada)" />
+      <label class="field-label" for="settings-api-input">URL del Cloudflare Worker (opcional)</label>
+      <input type="url" id="settings-api-input" class="mystic-input" style="font-size:0.95rem; padding:10px 14px;" placeholder="https://iching-confucio-proxy.antoniosegura3d.workers.dev" />
       <p id="settings-key-status" style="font-size:0.82rem; color:var(--jade); margin:8px 0 18px;"></p>
       <div style="display:flex; justify-content:flex-end; gap:10px;">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-close-settings">Cancelar</button>

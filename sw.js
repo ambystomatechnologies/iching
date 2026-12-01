@@ -5,7 +5,7 @@
  *  - En localhost/127.0.0.1 siempre solicita recursos frescos (no-store) para desarrollo sin caché.
  *  - Nunca intercepta llamadas a la API de Google Gemini ni orígenes externos de IA.
  */
-const CACHE_NAME = "iching-pwa-v2";
+const CACHE_NAME = "iching-pwa-v3";
 
 const CORE_ASSETS = [
   "./",
@@ -61,8 +61,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca cachear llamadas a la API de Gemini ni otros dominios ajenos (salvo fuentes)
-  if (url.hostname.includes("googleapis.com") && !url.hostname.startsWith("fonts.")) {
+  // Nunca cachear llamadas al proxy de Cloudflare Workers ni a DeepSeek / APIs de IA
+  if (
+    url.hostname.endsWith(".workers.dev") ||
+    url.hostname.includes("deepseek.com") ||
+    (url.hostname.includes("googleapis.com") && !url.hostname.startsWith("fonts."))
+  ) {
     return;
   }
 
