@@ -17,10 +17,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
-  <!-- Tipografías elegantes clásicas con respaldo local graceful -->
+  <!-- Tipografías elegantes clásicas de alta legibilidad móvil -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -46,9 +46,9 @@
       </div>
 
       <nav class="nav-tabs" aria-label="Navegación principal">
-        <button class="nav-tab active" data-view="ritual">☯ Ritual del Oráculo</button>
-        <button class="nav-tab" data-view="book">📖 Libro Completo (64)</button>
-        <button class="nav-tab" data-view="wheel">☸ Rueda Circular</button>
+        <button class="nav-tab active" data-view="ritual"><span class="nav-icon">☯</span><span class="nav-label">Oráculo</span></button>
+        <button class="nav-tab" data-view="book"><span class="nav-icon">📖</span><span class="nav-label">Libro (64)</span></button>
+        <button class="nav-tab" data-view="wheel"><span class="nav-icon">☸</span><span class="nav-label">Rueda</span></button>
       </nav>
 
       <div class="topbar-controls">
@@ -79,15 +79,15 @@
       <section id="view-ritual" class="view-section active">
         <!-- Stepper de 5 pasos -->
         <div class="ritual-stepper" id="ritual-stepper" role="tablist">
-          <div class="step-pill is-active" data-step="1"><span class="step-num">1</span> Camino</div>
+          <div class="step-pill is-active" data-step="1"><span class="step-num">1</span><span class="step-label">Camino</span></div>
           <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="2"><span class="step-num">2</span> Purificación</div>
+          <div class="step-pill" data-step="2"><span class="step-num">2</span><span class="step-label">Lavar</span></div>
           <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="3"><span class="step-num">3</span> Intención</div>
+          <div class="step-pill" data-step="3"><span class="step-num">3</span><span class="step-label">Pregunta</span></div>
           <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="4"><span class="step-num">4</span> Consulta</div>
+          <div class="step-pill" data-step="4"><span class="step-num">4</span><span class="step-label">Consulta</span></div>
           <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="5"><span class="step-num">5</span> Revelación</div>
+          <div class="step-pill" data-step="5"><span class="step-num">5</span><span class="step-label">Oráculo</span></div>
         </div>
 
         <!-- ==================== PASO 1: ELEGIR CAMINO Y MÉTODO ==================== -->

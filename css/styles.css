@@ -21,12 +21,12 @@
   --crimson: #a82832;
   --crimson-soft: rgba(168, 40, 50, 0.25);
 
-  --text-ivory: #f2ead9;
-  --text-warm: #d6cbb5;
-  --text-muted: #989388;
+  --text-ivory: #f7f1e5;
+  --text-warm: #e6ddcb;
+  --text-muted: #beb5a4;
 
-  --font-display: "Cinzel", "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
-  --font-serif: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-display: "Cinzel", Georgia, "Palatino Linotype", serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
   --font-hanzi: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 
@@ -44,6 +44,8 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -52,10 +54,11 @@ body {
   background: radial-gradient(ellipse at 50% 0%, #151b2e 0%, #090c14 48%, #05060a 100%);
   color: var(--text-ivory);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
-  overflow-x: hidden;
+  font-size: 15.5px;
+  line-height: 1.65;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* Lienzo ambiental de partículas de incienso / polvo estelar */
@@ -75,6 +78,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 /* ============================================================================
@@ -2153,8 +2157,22 @@ body {
 }
 
 /* ============================================================================
-   RESPONSIVE
+   RESPONSIVE (100% ADAPTATIVO EN TABLET, MÓVIL Y PANTALLAS ESTRECHAS)
    ============================================================================ */
+.mystic-card,
+.mode-group-card,
+.cast-sanctum > *,
+.result-grid > *,
+.explorer-grid > *,
+.book-layout > *,
+.wash-layout > * {
+  min-width: 0;
+}
+
+.method-name {
+  flex-wrap: wrap;
+}
+
 @media (max-width: 1060px) {
   .cast-sanctum,
   .result-grid,
@@ -2165,36 +2183,429 @@ body {
   }
   .result-summary-banner {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
   .choice-columns {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  /* Evitar scrolls internos atrapados en pantallas táctiles */
+  .confucius-chat-feed,
+  .book-passage-scroll {
+    max-height: none !important;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+  .hex-catalog-list {
+    max-height: 270px;
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    background: rgba(7, 10, 18, 0.55);
   }
 }
 
 @media (max-width: 760px) {
+  /* Cabecera compacta (no sticky en móvil para no tapar media pantalla) */
   .topbar {
+    position: static;
     flex-wrap: wrap;
-    padding: 10px 14px;
+    padding: 10px 12px 12px;
+    gap: 10px;
   }
-  .nav-tabs {
-    order: 3;
+  .brand {
+    gap: 9px;
+  }
+  .brand-taiji {
+    width: 32px;
+    height: 32px;
+  }
+  .brand-title {
+    font-size: 0.98rem;
+    letter-spacing: 0.1em;
+  }
+  .brand-sub {
+    font-size: 0.76rem;
+    color: var(--text-warm);
+  }
+  .topbar-controls {
     width: 100%;
-    justify-content: center;
-    overflow-x: auto;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
   }
-  .main-content {
-    padding: 16px 12px 48px;
+  .btn-install-pwa {
+    padding: 7px 13px;
+    font-size: 0.73rem;
   }
-  .mystic-card {
-    padding: 18px;
-  }
-  .quick-line-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .hex-line-slot {
-    grid-template-columns: 52px 1fr 96px;
+  .audio-pill {
+    padding: 3px 8px;
+    gap: 4px;
   }
   .volume-slider {
     display: none;
+  }
+
+  /* Pestañas superiores en cuadrícula 3x1 sin cortes ni scroll horizontal */
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    overflow: visible;
+  }
+  .nav-tab {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .nav-tab .nav-icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .main-content {
+    padding: 14px 10px 56px;
+  }
+
+  /* Stepper del ritual compacto en 1 sola fila de 5 columnas */
+  .ritual-stepper {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+  .step-sep {
+    display: none;
+  }
+  .step-pill {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    text-align: center;
+    color: var(--text-warm);
+    line-height: 1.15;
+  }
+  .step-pill .step-num {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+    color: var(--text-ivory);
+  }
+  .step-pill .step-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Tarjetas y tipografía ultra-legible en pantalla móvil */
+  .mystic-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+  .mystic-card::before {
+    inset: 4px;
+    border-radius: 12px;
+  }
+  .hero-welcome {
+    padding: 6px 2px 4px;
+  }
+  .hero-symbol-badge {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+  }
+  .section-title {
+    font-size: 1.42rem;
+    line-height: 1.26;
+    letter-spacing: 0.03em;
+  }
+  .section-lead {
+    font-size: 0.98rem;
+    line-height: 1.62;
+    color: var(--text-ivory);
+    margin-bottom: 16px;
+  }
+
+  /* Paso 1: Selección de modo y método */
+  .mode-group-card {
+    padding: 15px 13px;
+  }
+  .mode-group-title {
+    font-size: 1.05rem;
+  }
+  .mode-group-desc {
+    font-size: 0.88rem;
+    color: var(--text-warm);
+    margin-bottom: 14px;
+  }
+  .method-option {
+    padding: 13px 12px;
+    gap: 11px;
+  }
+  .method-name {
+    font-size: 0.94rem;
+    line-height: 1.3;
+  }
+  .method-desc {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-warm);
+    opacity: 1;
+  }
+
+  /* Paso 2: Cuenco de agua sagrada */
+  .basin-wrapper {
+    max-width: min(300px, 82vw);
+  }
+  .basin-items {
+    gap: 10px;
+  }
+  .basin-coin {
+    width: 62px;
+    height: 62px;
+  }
+  .basin-coin::before {
+    width: 16px;
+    height: 16px;
+  }
+  .basin-stalk-bar {
+    height: 145px;
+    width: 4px;
+  }
+  .wash-hint-float {
+    white-space: normal;
+    width: 84%;
+    text-align: center;
+    font-size: 0.74rem;
+    bottom: 14px;
+  }
+  .ritual-checklist li {
+    font-size: 0.9rem;
+    color: var(--text-ivory);
+  }
+
+  /* Paso 3: Entradas de texto (16px evita zoom involuntario en iOS) */
+  .field-label {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .mystic-textarea,
+  .mystic-input {
+    font-size: 16px !important;
+    padding: 12px 13px;
+    line-height: 1.55;
+  }
+
+  /* Paso 4: Rueda circular + Altar de tirada */
+  .wheel-panel {
+    padding: 14px 10px;
+  }
+  .wheel-stage {
+    max-width: min(360px, 88vw);
+  }
+  .wheel-status-strip {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .wheel-hover-info {
+    font-size: 0.95rem;
+  }
+  .cast-box {
+    padding: 16px 12px;
+  }
+  .coins-arena {
+    gap: 12px;
+    min-height: 100px;
+    margin: 10px 0 28px;
+  }
+  .cast-coin {
+    width: 68px;
+    height: 68px;
+  }
+  .cast-coin::before {
+    width: 18px;
+    height: 18px;
+  }
+  .cast-coin .coin-val-pill {
+    font-size: 0.68rem;
+    bottom: -24px;
+  }
+  .physical-coins-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .phys-coin-toggle {
+    min-width: 0;
+    padding: 10px 4px;
+    gap: 6px;
+  }
+  .phys-coin-disc {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+  .quick-line-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stalk-heaps {
+    gap: 10px;
+  }
+  .stalk-manual-row {
+    gap: 6px;
+  }
+  .stalk-manual-col {
+    padding: 8px 6px;
+  }
+  .hex-builder-card {
+    padding: 14px 10px;
+  }
+  .hex-line-slot {
+    grid-template-columns: 48px 1fr 94px;
+    gap: 8px;
+    padding: 8px 8px;
+  }
+  .slot-index-label {
+    font-size: 0.68rem;
+    color: var(--text-warm);
+  }
+  .slot-meta {
+    font-size: 0.72rem;
+  }
+  .cast-log-list {
+    font-size: 0.8rem;
+    color: var(--text-warm);
+  }
+
+  /* Paso 5: Resultado, Confucio y Libro Digitalizado */
+  .hex-pair-display {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .hex-hero-pill {
+    min-width: 0;
+    width: 100%;
+    padding: 14px;
+    gap: 14px;
+  }
+  .hex-hanzi-big {
+    font-size: 1.9rem;
+  }
+  .mutation-arrow {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+  }
+  .mutation-arrow .arrow-glyph {
+    display: inline-block;
+    transform: rotate(90deg);
+    font-size: 1.4rem;
+  }
+  .confucius-header {
+    gap: 13px;
+  }
+  .confucius-portrait-frame {
+    width: 78px;
+    height: 78px;
+  }
+  .confucius-title-wrap h2 {
+    font-size: 1.12rem;
+  }
+  .confucius-subtitle {
+    font-size: 0.9rem;
+  }
+  .chat-msg {
+    padding: 14px;
+  }
+  .chat-msg-confucius {
+    font-size: 0.98rem;
+    line-height: 1.72;
+  }
+  .chat-msg-user {
+    max-width: 94%;
+    font-size: 0.94rem;
+  }
+  .chat-input-bar {
+    gap: 8px;
+  }
+  .book-oracle-quote {
+    font-size: 1.04rem;
+    padding: 12px 14px;
+  }
+  .book-prose p {
+    font-size: 0.98rem;
+    line-height: 1.74;
+    color: var(--text-ivory);
+  }
+
+  /* Biblioteca 64 hexagramas y Modales */
+  .book-toolbar {
+    gap: 10px;
+  }
+  .search-box {
+    max-width: none;
+    width: 100%;
+  }
+  .bagua-matrix-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-backdrop {
+    padding: 12px;
+  }
+  .modal-box {
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+  }
+  .btn {
+    padding: 11px 18px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .step-pill {
+    font-size: 0.56rem;
+    letter-spacing: 0;
+  }
+  .nav-tab {
+    font-size: 0.65rem;
+    padding: 7px 2px;
+  }
+  .section-title {
+    font-size: 1.28rem;
+  }
+  .hex-line-slot {
+    grid-template-columns: 44px 1fr 84px;
+    gap: 6px;
   }
 }

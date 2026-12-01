@@ -1505,7 +1505,7 @@
 
     matrixPanel.querySelectorAll(".bagua-cell-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openBookHexagram(Number(btn.dataset.hexnum));
+        openBookHexagram(Number(btn.dataset.hexnum), true);
         matrixPanel.style.display = "none";
       });
     });
@@ -1542,11 +1542,11 @@
         .join("");
 
       listEl.querySelectorAll(".hex-catalog-item").forEach((item) => {
-        item.addEventListener("click", () => openBookHexagram(Number(item.dataset.num)));
+        item.addEventListener("click", () => openBookHexagram(Number(item.dataset.num), true));
       });
     }
 
-    function openBookHexagram(num) {
+    function openBookHexagram(num, scrollOnMobile = false) {
       state.bookSelectedHex = num;
       state.bookShowingGuide = false;
       const hex = HEX_BY_NUM.get(num);
@@ -1554,6 +1554,9 @@
       readerEl.innerHTML = buildHexagramBookHtml(hex, [], false);
       readerEl.scrollTop = 0;
       renderCatalog(searchInput.value);
+      if (scrollOnMobile && window.innerWidth <= 1060) {
+        readerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function openBookGuide() {
