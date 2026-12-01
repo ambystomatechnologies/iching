@@ -211,6 +211,290 @@ window.IChingPdfExporter = (function () {
   }
 
   /**
+   * Renderiza a alta resolución (1400x1400) la RUEDA CIRCULAR COMPLETA RESULTANTE de los 64 hexagramas
+   * con el mismo diseño concéntrico oscuro de la app, rotada para coronar el Hexagrama Principal
+   * en el cenit (12h) con haz dorado y arco jade hacia el Hexagrama Mutado si existe.
+   */
+  function renderFullResultWheelDataUrl(primaryBinary, transformedBinary) {
+    const sz = 1400;
+    const cx = sz / 2;
+    const cy = sz / 2;
+    const c = document.createElement("canvas");
+    c.width = sz;
+    c.height = sz;
+    const ctx = c.getContext("2d");
+
+    const byBin = new Map();
+    if (window.ICHING_DATA && window.ICHING_DATA.hexagrams) {
+      window.ICHING_DATA.hexagrams.forEach((h) => byBin.set(h.binary, h));
+    }
+
+    // Misma distribución simétrica de 64 sectores que js/wheel.js
+    const quadrants = [
+      { prefix: "01", startDeg: 0,   dir: -1, quadFill: "#5c4614", ringFills: ["#6c5218", "#503d12", "#3a2d10"] },
+      { prefix: "00", startDeg: 90,  dir: -1, quadFill: "#0f3a52", ringFills: ["#144b69", "#0e354b", "#0a2738"] },
+      { prefix: "10", startDeg: 180, dir: 1,  quadFill: "#2a3144", ringFills: ["#353e56", "#252c3e", "#1b2130"] },
+      { prefix: "11", startDeg: 270, dir: 1,  quadFill: "#64171f", ringFills: ["#781c25", "#56141b", "#3f1016"] }
+    ];
+
+    const step = 360 / 64;
+    const slots = [];
+    const slotMap = new Map();
+
+    quadrants.forEach((q) => {
+      for (let k = 0; k < 16; k++) {
+        const subVal = q.dir === 1 ? k : 15 - k;
+        const binary = q.prefix + subVal.toString(2).padStart(4, "0");
+        const startAngle = q.startDeg + k * step;
+        const endAngle = startAngle + step;
+        const midAngle = startAngle + step / 2;
+        const slot = { binary, q, startAngle, endAngle, midAngle, hex: byBin.get(binary) || null };
+        slots.push(slot);
+        slotMap.set(binary, slot);
+      }
+    });
+
+    const pSlot = slotMap.get(primaryBinary);
+    const tSlot = transformedBinary && transformedBinary !== primaryBinary ? slotMap.get(transformedBinary) : null;
+    const rotDeg = pSlot ? -pSlot.midAngle : 0;
+
+    // Fondo radial místico exterior
+    const bgGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 695);
+    bgGrad.addColorStop(0, "rgba(212,175,55,0.22)");
+    bgGrad.addColorStop(0.75, "rgba(14,19,32,0.5)");
+    bgGrad.addColorStop(1, "rgba(11,14,23,0)");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, sz, sz);
+
+    // Anillo marco exterior fijo
+    ctx.beginPath();
+    ctx.arc(cx, cy, 668, 0, Math.PI * 2);
+    ctx.fillStyle = "#090c15";
+    ctx.fill();
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 682, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(212,175,55,0.35)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 12]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const toRad = (deg) => ((deg - 90) * Math.PI) / 180;
+
+    function fillSector(rIn, rOut, a0, a1, fill, stroke, lw = 1.4) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOut, toRad(a0), toRad(a1));
+      ctx.arc(cx, cy, rIn, toRad(a1), toRad(a0), true);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    }
+
+    function drawTangentialLine(r, deg, bit, span, lw, color) {
+      const rad = toRad(deg);
+      const tx = -Math.sin(rad);
+      const ty = Math.cos(rad);
+      const mx = cx + r * Math.cos(rad);
+      const my = cy + r * Math.sin(rad);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      if (bit === "1") {
+        ctx.moveTo(mx - tx * span, my - ty * span);
+        ctx.lineTo(mx + tx * span, my + ty * span);
+      } else {
+        const gap = span * 0.25;
+        ctx.moveTo(mx - tx * span, my - ty * span);
+        ctx.lineTo(mx - tx * gap, my - ty * gap);
+        ctx.moveTo(mx + tx * gap, my + ty * gap);
+        ctx.lineTo(mx + tx * span, my + ty * span);
+      }
+      ctx.stroke();
+    }
+
+    // Rotar el lienzo para alinear el Hexagrama Principal en el cenit (12h)
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((rotDeg * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+
+    // 1. Anillo de 4 Bigramas (r: 92 .. 212)
+    quadrants.forEach((q) => {
+      const isPath = primaryBinary && primaryBinary.startsWith(q.prefix);
+      ctx.save();
+      ctx.globalAlpha = isPath ? 1 : 0.34;
+      fillSector(92, 212, q.startDeg, q.startDeg + 90, q.quadFill, "rgba(212,175,55,0.5)", 2.2);
+      drawTangentialLine(134, q.startDeg + 45, q.prefix[0], 44, 11, "#f6e7c4");
+      drawTangentialLine(174, q.startDeg + 45, q.prefix[1], 44, 11, "#f6e7c4");
+      ctx.restore();
+    });
+
+    // 2. Anillo de 8 Trigramas (r: 212 .. 322)
+    for (let o = 0; o < 8; o++) {
+      const sample = slots[o * 8];
+      const tri = sample.binary.slice(0, 3);
+      const isPath = primaryBinary && primaryBinary.startsWith(tri);
+      ctx.save();
+      ctx.globalAlpha = isPath ? 1 : 0.32;
+      fillSector(212, 322, o * 45, (o + 1) * 45, sample.q.ringFills[0], "rgba(212,175,55,0.42)", 1.8);
+      [240, 267, 294].forEach((rr, bi) => {
+        drawTangentialLine(rr, o * 45 + 22.5, tri[bi], 32, 7.2, "#f5e3be");
+      });
+      ctx.restore();
+    }
+
+    // 3. Anillos de 64 Hexagramas (r: 322 .. 658)
+    slots.forEach((s) => {
+      const isPrimary = s.binary === primaryBinary;
+      const isTrans = tSlot && s.binary === tSlot.binary;
+      ctx.save();
+      ctx.globalAlpha = isPrimary || isTrans ? 1 : 0.36;
+
+      // Bloque de 6 líneas (322..502)
+      const barsBg = isPrimary ? "#8f6916" : isTrans ? "#146355" : s.q.ringFills[1];
+      fillSector(322, 502, s.startAngle, s.endAngle, barsBg, isPrimary ? "#fae59e" : isTrans ? "#72edd4" : "rgba(212,175,55,0.28)", isPrimary || isTrans ? 3 : 1.1);
+
+      const lineColor = isPrimary ? "#fff7dc" : isTrans ? "#b8fff0" : "#ead6ad";
+      [344, 370, 396, 422, 448, 474].forEach((rr, bi) => {
+        drawTangentialLine(rr, s.midAngle, s.binary[bi], 13.5, 4.6, lineColor);
+      });
+
+      // Banda Hanzi (502..580)
+      fillSector(502, 580, s.startAngle, s.endAngle, isPrimary ? "#4d380a" : isTrans ? "#0e433a" : "#101524", isPrimary ? "#fae59e" : isTrans ? "#6eead0" : "rgba(212,175,55,0.3)", isPrimary || isTrans ? 2.6 : 1);
+
+      // Banda Número Rey Wen (580..656)
+      fillSector(580, 656, s.startAngle, s.endAngle, isPrimary ? "#684c0f" : isTrans ? "#12574b" : "#0a0e18", isPrimary ? "#fae59e" : isTrans ? "#6eead0" : "rgba(212,175,55,0.35)", isPrimary || isTrans ? 2.8 : 1.1);
+
+      if (s.hex) {
+        // Hanzi
+        const rad = toRad(s.midAngle);
+        const hx = cx + 541 * Math.cos(rad);
+        const hy = cy + 541 * Math.sin(rad);
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate((s.midAngle * Math.PI) / 180);
+        ctx.fillStyle = isPrimary ? "#fff6d6" : isTrans ? "#9fffe8" : "#dfc26a";
+        ctx.font = `700 24px "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s.hex.hanzi[0], 0, 1);
+        ctx.restore();
+
+        // Número
+        const nx = cx + 618 * Math.cos(rad);
+        const ny = cy + 618 * Math.sin(rad);
+        ctx.save();
+        ctx.translate(nx, ny);
+        ctx.rotate((s.midAngle * Math.PI) / 180);
+        ctx.fillStyle = isPrimary ? "#ffffff" : isTrans ? "#c5fff2" : "#e5d9c0";
+        ctx.font = `700 21px Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(s.hex.number), 0, 1);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    });
+
+    // 4. Haz dorado envolvente en el Hexagrama Principal + Arco de Mutación en Jade
+    if (pSlot) {
+      fillSector(92, 660, pSlot.startAngle, pSlot.endAngle, "rgba(244, 218, 136, 0.14)", "#fae59e", 4.5);
+    }
+
+    if (pSlot && tSlot) {
+      const rArc = 322;
+      const p1x = cx + rArc * Math.cos(toRad(pSlot.midAngle));
+      const p1y = cy + rArc * Math.sin(toRad(pSlot.midAngle));
+      const p2x = cx + rArc * Math.cos(toRad(tSlot.midAngle));
+      const p2y = cy + rArc * Math.sin(toRad(tSlot.midAngle));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.quadraticCurveTo(cx, cy, p2x, p2y);
+      ctx.strokeStyle = "#66e2c8";
+      ctx.lineWidth = 6.5;
+      ctx.setLineDash([16, 12]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      [
+        { x: p1x, y: p1y, col: "#fae59e" },
+        { x: p2x, y: p2y, col: "#66e2c8" }
+      ].forEach((pt) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = pt.col;
+        ctx.fill();
+        ctx.strokeStyle = "#090c15";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // 5. Centro: Taijitu nítido (sin rotar)
+    const rt = 84;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rt + 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#080b13";
+    ctx.fill();
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, rt, 0, Math.PI * 2);
+    ctx.fillStyle = "#0b0f1b";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, rt, -Math.PI / 2, Math.PI / 2);
+    ctx.arc(cx, cy + rt / 2, rt / 2, Math.PI / 2, -Math.PI / 2, false);
+    ctx.arc(cx, cy - rt / 2, rt / 2, Math.PI / 2, -Math.PI / 2, true);
+    ctx.closePath();
+    ctx.fillStyle = "#f2e2bc";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy - rt / 2, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#f2e2bc";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy + rt / 2, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#0b0f1b";
+    ctx.fill();
+
+    // 6. Puntero dorado en el cenit (12h) señalando el Hexagrama Principal
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, 12);
+    ctx.lineTo(cx + 18, 12);
+    ctx.lineTo(cx, 44);
+    ctx.closePath();
+    ctx.fillStyle = "#fae59e";
+    ctx.fill();
+    ctx.strokeStyle = "#090c15";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    return c.toDataURL("image/png");
+  }
+
+  /**
    * Dibuja un hexagrama vectorial nítido directamente en jsPDF (de abajo hacia arriba: línea 1 abajo, línea 6 arriba).
    */
   function drawVectorHexagram(doc, x, y, width, height, binaryStr, rawLineValues = null, accentColor = GOLD) {
@@ -699,16 +983,92 @@ window.IChingPdfExporter = (function () {
       });
     }
 
-    // Sello bermellón tradicional al final del documento
-    ensureSpace(24);
-    cursorY += 4;
+    // ==================== ÚLTIMA PÁGINA: RUEDA CIRCULAR RESULTANTE EN GRANDE ====================
+    doc.addPage();
+    pageNum++;
+    paintMysticalPageChrome(doc, pageNum);
+
+    doc.setFont("times", "bold");
+    doc.setFontSize(17);
+    doc.setTextColor(...GOLD_BRIGHT);
+    doc.text("RUEDA CIRCULAR RESULTANTE DEL I CHING", W / 2, 28, { align: "center" });
+
+    doc.setFont("times", "italic");
+    doc.setFontSize(10.5);
+    doc.setTextColor(...MUTED);
+    doc.text(
+      safePdfText("Mandala de los 64 Hexagramas alineado con el resultado de tus lanzamientos"),
+      W / 2,
+      35,
+      { align: "center" }
+    );
+
+    const bigWheelUrl = renderFullResultWheelDataUrl(
+      pHex.binary,
+      hasMutated ? reading.transformed.binary : null
+    );
+    const wheelMm = 162;
+    doc.addImage(bigWheelUrl, "PNG", (W - wheelMm) / 2, 43, wheelMm, wheelMm);
+
+    // Leyenda ceremonial debajo de la gran rueda
+    let legY = 43 + wheelMm + 11;
+    doc.setFillColor(...CARD_BG);
+    doc.setDrawColor(...GOLD_DIM);
+    doc.setLineWidth(0.45);
+    const legH = hasMutated ? 28 : 20;
+    doc.roundedRect(marginX, legY, contentW, legH, 3, 3, "FD");
+
+    doc.setFont("times", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...GOLD_BRIGHT);
+    doc.text(
+      safePdfText(`Hexagrama Principal (Cenit Dorado): #${pHex.number} - ${pHex.name} (${pHex.pinyin})`),
+      W / 2,
+      legY + 8.5,
+      { align: "center" }
+    );
+
+    if (hasMutated) {
+      const tHex = reading.transformed;
+      doc.setFont("times", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(...JADE);
+      doc.text(
+        safePdfText(`Hexagrama Mutado (Arco Jade): #${tHex.number} - ${tHex.name} (${tHex.pinyin})`),
+        W / 2,
+        legY + 16,
+        { align: "center" }
+      );
+      doc.setFont("times", "italic");
+      doc.setFontSize(9.2);
+      doc.setTextColor(...MUTED);
+      doc.text(
+        safePdfText(`Lineas obtenidas (de base a cima): [ ${reading.lines.join("  -  ")} ]   |   Lineas mutantes: ${reading.changingIndices.join(", ")}`),
+        W / 2,
+        legY + 23,
+        { align: "center" }
+      );
+    } else {
+      doc.setFont("times", "italic");
+      doc.setFontSize(9.2);
+      doc.setTextColor(...MUTED);
+      doc.text(
+        safePdfText(`Lineas obtenidas (de base a cima): [ ${reading.lines.join("  -  ")} ]   |   Sin lineas mutantes`),
+        W / 2,
+        legY + 15.5,
+        { align: "center" }
+      );
+    }
+
+    // Sello bermellón tradicional al pie de la página final
+    const sealY = Math.min(H - 34, legY + legH + 8);
     const sealX = W / 2 - 7;
     doc.setFillColor(...CRIMSON);
     doc.setDrawColor(...GOLD);
-    doc.setLineWidth(0.4);
-    doc.roundedRect(sealX, cursorY, 14, 14, 1.5, 1.5, "FD");
+    doc.setLineWidth(0.45);
+    doc.roundedRect(sealX, sealY, 14, 14, 1.5, 1.5, "FD");
     const sealGlyph = renderGlyphToDataUrl("易", "#f5e6c4", 82, 128);
-    doc.addImage(sealGlyph, "PNG", sealX + 1, cursorY + 1, 12, 12);
+    doc.addImage(sealGlyph, "PNG", sealX + 1, sealY + 1, 12, 12);
 
     const fileName = `I-Ching-Hexagrama-${String(pHex.number).padStart(2, "0")}-${pHex.pinyin
       .normalize("NFD")

@@ -28,30 +28,45 @@
   <canvas id="ambient-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- ==================== BARRA SUPERIOR ==================== -->
+    <!-- ==================== BARRA SUPERIOR MÍNIMA Y ELEGANTE ==================== -->
     <header class="topbar">
-      <div class="brand" id="brand-home" title="Volver al Ritual del I Ching">
-        <div class="brand-taiji" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill="#0b0e17" stroke="#d4af37" stroke-width="4" />
-            <path d="M 50 4 A 46 46 0 0 1 50 96 A 23 23 0 0 1 50 50 A 23 23 0 0 0 50 4 Z" fill="#f2e2bc" />
-            <circle cx="50" cy="27" r="6.5" fill="#0b0e17" />
-            <circle cx="50" cy="73" r="6.5" fill="#f2e2bc" />
+      <div class="topbar-left">
+        <div class="brand" id="brand-home" title="Volver al Ritual del I Ching">
+          <div class="brand-taiji" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="#0b0e17" stroke="#d4af37" stroke-width="4" />
+              <path d="M 50 4 A 46 46 0 0 1 50 96 A 23 23 0 0 1 50 50 A 23 23 0 0 0 50 4 Z" fill="#f2e2bc" />
+              <circle cx="50" cy="27" r="6.5" fill="#f2e2bc" />
+              <circle cx="50" cy="73" r="6.5" fill="#0b0e17" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">I CHING <span class="brand-hanzi">易經</span></span>
+            <span class="brand-sub">El Libro de los Cambios</span>
+          </div>
+        </div>
+
+        <!-- Único ícono de instrumento tradicional chino (Pipa / Guqin) al lado derecho del nombre -->
+        <button type="button" class="instrument-btn" id="btn-toggle-music" title="Silenciar / activar música tradicional china y tibetana" aria-label="Silenciar o activar música de fondo" aria-pressed="true">
+          <svg class="pipa-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Clavijero y mástil tradicional de Pipa china -->
+            <path d="M18.2 3.2c.8-.5 1.9-.2 2.3.6.3.7 0 1.6-.7 2l-4.5 4.5" />
+            <path d="M16.6 4.8l1.6 1.6" />
+            <!-- Caja de resonancia en forma de pera (Pipa) -->
+            <path d="M14.8 9.2c1.9 1.9 1.6 5.4-1.2 8.2-2.7 2.7-6.2 3.4-8.1 1.5-1.9-1.9-1.2-5.4 1.5-8.1 2.8-2.8 6.3-3.1 7.8-1.6Z" />
+            <!-- Cuerdas y puente -->
+            <path d="M7.6 16.4l9.6-9.6" />
+            <path d="M8.1 13.7l2.2 2.2" />
+            <!-- Ondas sonoras sutiles (se ocultan al silenciar) -->
+            <path class="sound-wave" d="M5.5 6.8a4.2 4.2 0 0 1 3.2-1.8" />
+            <path class="sound-wave" d="M3.6 5a7 7 0 0 1 5.2-2.6" />
+            <!-- Línea diagonal al silenciar -->
+            <line class="mute-slash" x1="3" y1="3" x2="21" y2="21" />
           </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">I CHING <span class="brand-hanzi">易經</span></span>
-          <span class="brand-sub">El Libro de los Cambios</span>
-        </div>
+        </button>
       </div>
 
-      <nav class="nav-tabs" aria-label="Navegación principal">
-        <button class="nav-tab active" data-view="ritual"><span class="nav-icon">☯</span><span class="nav-label">Oráculo</span></button>
-        <button class="nav-tab" data-view="book"><span class="nav-icon">📖</span><span class="nav-label">Libro (64)</span></button>
-        <button class="nav-tab" data-view="wheel"><span class="nav-icon">☸</span><span class="nav-label">Rueda</span></button>
-      </nav>
-
-      <div class="topbar-controls">
+      <div class="topbar-right">
         <button type="button" class="btn-install-pwa" id="btn-install-pwa" title="Instalar I Ching como aplicación (PWA)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -60,13 +75,32 @@
           </svg>
           <span>Instalar</span>
         </button>
-        <div class="audio-pill" title="Ambiente sonoro chino (Guzheng, flauta y ritual)">
-          <button class="icon-btn" id="btn-toggle-music" title="Activar / pausar música mística china">🎵</button>
-          <button class="icon-btn" id="btn-toggle-sfx" title="Activar / pausar efectos rituales">🔔</button>
-          <button class="icon-btn" id="btn-toggle-mute" title="Silenciar todo">🔊</button>
-          <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="55" aria-label="Volumen" />
+
+        <!-- Botón de menú desplegable en la esquina superior derecha -->
+        <div class="menu-wrapper">
+          <button type="button" class="menu-trigger-btn" id="btn-nav-menu" title="Abrir menú de navegación" aria-label="Menú" aria-expanded="false" aria-controls="nav-dropdown">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+
+          <nav class="nav-dropdown" id="nav-dropdown" aria-label="Navegación principal">
+            <button type="button" class="nav-dropdown-item active" data-view="ritual">
+              <span class="nav-icon">☯</span>
+              <span>Oráculo</span>
+            </button>
+            <button type="button" class="nav-dropdown-item" data-view="book">
+              <span class="nav-icon">📖</span>
+              <span>Libro (64)</span>
+            </button>
+            <button type="button" class="nav-dropdown-item" data-view="wheel">
+              <span class="nav-icon">☸</span>
+              <span>Rueda</span>
+            </button>
+          </nav>
         </div>
-        <button class="icon-btn" id="btn-open-settings" title="Configuración del servidor IA (DeepSeek)">⚙</button>
       </div>
     </header>
 
@@ -77,17 +111,30 @@
            VISTA 1: RITUAL PASO A PASO DEL I CHING
            ================================================================ -->
       <section id="view-ritual" class="view-section active">
-        <!-- Stepper de 5 pasos -->
-        <div class="ritual-stepper" id="ritual-stepper" role="tablist">
-          <div class="step-pill is-active" data-step="1"><span class="step-num">1</span><span class="step-label">Camino</span></div>
-          <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="2"><span class="step-num">2</span><span class="step-label">Lavar</span></div>
-          <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="3"><span class="step-num">3</span><span class="step-label">Pregunta</span></div>
-          <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="4"><span class="step-num">4</span><span class="step-label">Consulta</span></div>
-          <span class="step-sep">✦</span>
-          <div class="step-pill" data-step="5"><span class="step-num">5</span><span class="step-label">Oráculo</span></div>
+
+        <!-- Barra de progreso ultra-delgada: flujo de agua que arrastra una flor de loto (sin texto) -->
+        <div class="lotus-progress" id="lotus-progress" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="Progreso del ritual">
+          <div class="lotus-stream-track">
+            <div class="lotus-stream-water" id="lotus-stream-water" style="width: 14%;">
+              <span class="water-shimmer"></span>
+            </div>
+          </div>
+          <div class="lotus-float-anchor" id="lotus-float-anchor" style="left: 14%;">
+            <svg class="lotus-svg" width="26" height="22" viewBox="0 0 40 32" aria-hidden="true">
+              <!-- Halo acuático bajo el loto -->
+              <ellipse cx="20" cy="27" rx="14" ry="3.2" fill="rgba(88, 209, 181, 0.28)" />
+              <!-- Pétalos exteriores -->
+              <path d="M20 25 C12 25 5 21 4 15 C9 15 15 18 20 25 Z" fill="#c9859e" stroke="#f5d5df" stroke-width="0.7" />
+              <path d="M20 25 C28 25 35 21 36 15 C31 15 25 18 20 25 Z" fill="#c9859e" stroke="#f5d5df" stroke-width="0.7" />
+              <!-- Pétalos intermedios -->
+              <path d="M20 25 C13 22 9 15 11 9 C15 12 18 17 20 25 Z" fill="#e6a8bc" stroke="#fce7ee" stroke-width="0.7" />
+              <path d="M20 25 C27 22 31 15 29 9 C25 12 22 17 20 25 Z" fill="#e6a8bc" stroke="#fce7ee" stroke-width="0.7" />
+              <!-- Pétalo central luminoso -->
+              <path d="M20 25 C15.5 19 15.5 10 20 4 C24.5 10 24.5 19 20 25 Z" fill="#fbe8ef" stroke="#f4da88" stroke-width="0.85" />
+              <!-- Corazón dorado -->
+              <circle cx="20" cy="19" r="2.2" fill="#f4da88" />
+            </svg>
+          </div>
         </div>
 
         <!-- ==================== PASO 1: ELEGIR CAMINO Y MÉTODO ==================== -->
@@ -107,7 +154,7 @@
                 <div class="mode-group-header">
                   <div class="mode-icon-circle">✨</div>
                   <div>
-                    <h2 class="mode-group-title">Ritual Virtual Guiado</h2>
+                    <h2 class="mode-group-title">Lanzamiento virtual</h2>
                     <p class="mode-group-desc">Purifica los elementos en agua sagrada y realiza los seis lanzamientos paso a paso en el altar.</p>
                   </div>
                 </div>
@@ -115,14 +162,14 @@
                   <button type="button" class="method-option selected" data-mode="virtual" data-method="coins">
                     <span class="method-badge-icon">🪙</span>
                     <div>
-                      <div class="method-name">Tres Monedas Chinas Antiguas <span class="method-tag">Clásico</span></div>
+                      <div class="method-name">Tres Monedas Chinas Antiguas <span class="method-tag">Lanzamiento virtual</span></div>
                       <div class="method-desc">Lava las 3 monedas de bronce en el cuenco y lánzalas seis veces. Cara (Yin = 2) y Sello (Yang = 3).</div>
                     </div>
                   </button>
                   <button type="button" class="method-option" data-mode="virtual" data-method="stalks">
                     <span class="method-badge-icon">🎋</span>
                     <div>
-                      <div class="method-name">50 Palos de Milenrama (Aquilea) <span class="method-tag">Ancestral</span></div>
+                      <div class="method-name">50 Palos de Milenrama (Aquilea) <span class="method-tag">Lanzamiento virtual</span></div>
                       <div class="method-desc">Purifica el haz de 50 varillas y realiza la división auténtica de la dinastía Zhou con probabilidades tradicionales.</div>
                     </div>
                   </button>
@@ -134,7 +181,7 @@
                 <div class="mode-group-header">
                   <div class="mode-icon-circle">🤲</div>
                   <div>
-                    <h2 class="mode-group-title">Tirada en la Vida Real</h2>
+                    <h2 class="mode-group-title">Lanzamiento en la vida real</h2>
                     <p class="mode-group-desc">Lanza tus propias monedas o varillas físicas e ingresa cómo cayeron mientras la rueda circular cobra vida.</p>
                   </div>
                 </div>
@@ -142,14 +189,14 @@
                   <button type="button" class="method-option" data-mode="physical" data-method="coins">
                     <span class="method-badge-icon">⚖️</span>
                     <div>
-                      <div class="method-name">Mis Tres Monedas Reales <span class="method-tag">Manual</span></div>
+                      <div class="method-name">Mis Tres Monedas Reales <span class="method-tag">Lanzamiento en la vida real</span></div>
                       <div class="method-desc">Indica para cada línea cuántas monedas cayeron en Cara (2) o Sello (3), o elige directamente 6, 7, 8 ó 9.</div>
                     </div>
                   </button>
                   <button type="button" class="method-option" data-mode="physical" data-method="stalks">
                     <span class="method-badge-icon">🌿</span>
                     <div>
-                      <div class="method-name">Mis Palos de Milenrama Reales <span class="method-tag">Manual</span></div>
+                      <div class="method-name">Mis Palos de Milenrama Reales <span class="method-tag">Lanzamiento en la vida real</span></div>
                       <div class="method-desc">Anota los resultados de tus tres divisiones físicas (5/9 y 4/8) o el trazo resultante para cada línea.</div>
                     </div>
                   </button>
@@ -165,48 +212,44 @@
 
         <!-- ==================== PASO 2: PURIFICACIÓN / LAVADO ==================== -->
         <div id="stage-2" class="ritual-stage">
-          <div class="mystic-card">
+          <div class="mystic-card wash-card">
             <div style="text-align: center;">
-              <div class="section-kicker" id="wash-kicker">Paso 2 · Purificación de los Elementos</div>
-              <h2 class="section-title" id="wash-title">Lava y Purifica tus Monedas en Agua Sagrada</h2>
-              <p class="section-lead" id="wash-lead" style="margin-bottom: 12px;">
-                Antes de consultar al oráculo, la tradición invita a limpiar las monedas con agua clara para disipar energías ajenas y aquietar el espíritu.
-              </p>
+              <h2 class="section-title" id="wash-title">Purificación en las Aguas Sagradas</h2>
+              <p class="section-lead" id="wash-lead" style="margin-bottom: 14px;"></p>
             </div>
 
-            <div class="wash-layout">
+            <!-- Modo Virtual: Cuenco con agua en movimiento; al tocar caen, se lavan y el cuenco se vacía -->
+            <div id="wash-virtual-wrap" class="wash-virtual-center">
               <div class="basin-wrapper">
-                <div class="sacred-basin" id="sacred-basin" title="Desliza o frota suavemente sobre el agua para limpiar">
-                  <div class="basin-items" id="basin-items"></div>
-                  <div class="wash-tarnish-overlay" id="wash-tarnish"></div>
+                <div class="sacred-basin" id="sacred-basin" role="button" tabindex="0" aria-label="Tocar para sumergir y purificar en el agua sagrada">
+                  <div class="basin-stone-floor"></div>
                   <canvas id="wash-canvas" width="420" height="420"></canvas>
-                  <div class="wash-hint-float" id="wash-hint">✨ Frota suavemente en el agua para purificar</div>
+                  <div class="basin-items is-hovering" id="basin-items"></div>
+                  <div class="wash-gleam-layer" id="wash-gleam-layer"></div>
                 </div>
               </div>
 
-              <div>
-                <div style="display:flex; justify-content:space-between; align-items:baseline;">
-                  <span style="font-family:var(--font-display); color:var(--gold-bright); letter-spacing:0.06em;">PUREZA RITUAL</span>
-                  <strong id="wash-percent" style="font-family:var(--font-display); font-size:1.4rem; color:var(--jade);">0%</strong>
-                </div>
-                <div class="wash-progress-bar">
-                  <div class="wash-progress-fill" id="wash-progress-fill"></div>
-                </div>
-                <p id="wash-status-msg" style="font-family:var(--font-serif); font-style:italic; font-size:1.12rem; color:var(--gold-bright); min-height:28px;">
-                  Sumerge tus dedos en el cuenco y desliza suavemente sobre el agua...
-                </p>
+              <p class="wash-mystic-prompt" id="wash-status-msg">
+                Toca las monedas para sumergirlas en las aguas purificadoras
+              </p>
 
-                <ul class="ritual-checklist" id="wash-checklist">
-                  <li id="chk-wash-1">💧 <span>Enjuagar los elementos con agua clara para renovar su energía</span></li>
-                  <li id="chk-wash-2">🌬️ <span>Soltar las prisas y respirar con serenidad</span></li>
-                  <li id="chk-wash-3">🕯️ <span>Consagrar los símbolos antes de formular tu pregunta</span></li>
-                </ul>
+              <div class="wash-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-wash-back">← Volver</button>
+                <button type="button" class="btn btn-gold" id="btn-wash-next" style="display:none;">Continuar a la Intención →</button>
+              </div>
+            </div>
 
-                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;">
-                  <button type="button" class="btn btn-jade" id="btn-auto-wash">💧 Purificar en el Agua</button>
-                  <button type="button" class="btn btn-gold" id="btn-wash-next" disabled>Continuar a la Intención →</button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="btn-wash-back">← Volver</button>
-                </div>
+            <!-- Modo Vida Real: Instrucciones de purificación física únicamente -->
+            <div id="wash-physical-wrap" class="wash-physical-panel" style="display:none;">
+              <ul class="ritual-checklist" id="wash-checklist">
+                <li class="is-checked">💧 <span>Enjuaga tus elementos con agua clara para limpiar el polvo cotidiano y renovar su energía.</span></li>
+                <li class="is-checked">🌬️ <span>Suelta las prisas, sécalos con un paño sereno y realiza tres respiraciones profundas.</span></li>
+                <li class="is-checked">🕯️ <span>Consagra los símbolos en silencio antes de formular tu pregunta al oráculo.</span></li>
+              </ul>
+
+              <div class="wash-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-wash-back-phys">← Volver</button>
+                <button type="button" class="btn btn-gold" id="btn-wash-next-phys">Mis elementos están purificados →</button>
               </div>
             </div>
           </div>
@@ -216,7 +259,7 @@
         <div id="stage-3" class="ritual-stage">
           <div class="mystic-card">
             <div style="text-align: center;">
-              <div class="section-kicker">Paso 3 · Intención del Corazón</div>
+              <div class="section-kicker">Intención del Corazón</div>
               <h2 class="section-title">Formula tu Pregunta al Oráculo</h2>
               <p class="section-lead">
                 El I Ching responde con mayor luminosidad cuando nos preguntamos <em>cómo obrar</em> o <em>qué comprender</em> de nuestro momento presente. Escribe lo que llevas en mente para que el Maestro Confucio personalice tu interpretación.
@@ -247,88 +290,75 @@
               </div>
 
               <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
-                <button type="button" class="btn btn-ghost" id="btn-intention-back">← Volver a Purificación</button>
+                <button type="button" class="btn btn-ghost" id="btn-intention-back">← Volver</button>
                 <button type="button" class="btn btn-gold" id="btn-intention-next">Sellar Intención e Ir al Altar ✦</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ==================== PASO 4: ALTAR DE CONSULTA + RUEDA DARK ==================== -->
+        <!-- ==================== PASO 4: ALTAR UNIFICADO (RUEDA + LANZAMIENTO DIRECTO + ESPECTRO) ==================== -->
         <div id="stage-4" class="ritual-stage">
-          <div class="cast-sanctum">
-            <!-- Columna Izquierda: Rueda Circular Mística en Modo Dark -->
-            <div class="mystic-card wheel-panel">
-              <div style="text-align:center; margin-bottom:10px;">
-                <div class="section-kicker">Mandala de los 64 Cambios</div>
-                <h2 style="font-family:var(--font-display); font-size:1.18rem; color:var(--gold-bright); margin:0;">
-                  Rueda Circular del I Ching
-                </h2>
+          <div class="cast-unified-layout">
+            <!-- Escenario principal: Rueda Circular Dark + Hexagrama Espectral + Monedas/Palos directo debajo -->
+            <div class="mystic-card wheel-altar-card">
+              <div class="altar-top-strip">
+                <span class="altar-line-pill" id="altar-heading">Línea 1 de 6 · Base</span>
+                <span class="wheel-narrow-badge" id="ritual-wheel-candidates">64 caminos</span>
               </div>
 
-              <div class="wheel-stage" id="ritual-wheel-container"></div>
+              <!-- Rueda Circular del I Ching con capa espectral del hexagrama encima -->
+              <div class="wheel-stage" id="ritual-wheel-stage">
+                <div id="ritual-wheel-container" class="wheel-mount"></div>
+                <div class="wheel-spectral-overlay" id="wheel-spectral-overlay" aria-live="polite"></div>
+              </div>
 
-              <div class="wheel-status-strip">
-                <div class="wheel-hover-info" id="ritual-wheel-info">
-                  Cada línea revelada ilumina el camino desde el centro Yin-Yang hacia el hexagrama.
-                </div>
-                <span class="wheel-narrow-badge" id="ritual-wheel-candidates">64 caminos abiertos</span>
+              <!-- Monedas o Palos interactivos DIRECTAMENTE debajo de la rueda (sin texto sobrante ni botón Reiniciar) -->
+              <div class="cast-dock" id="cast-interactive-box"></div>
+
+              <!-- Botón final de revelación al completar las 6 líneas -->
+              <div id="cast-complete-cta" style="display:none; text-align:center; margin-top:14px;">
+                <div id="cast-complete-preview" style="font-family:var(--font-serif); font-size:1.1rem; color:var(--gold-bright); margin-bottom:12px;"></div>
+                <button type="button" class="btn btn-gold" id="btn-reveal-oracle" style="width:100%; max-width:460px; padding:15px 22px; font-size:0.9rem;">
+                  ✨ Revelar Interpretación y Consejo de Confucio →
+                </button>
               </div>
             </div>
 
-            <!-- Columna Derecha: Altar Interactivo + Anotación de Líneas -->
-            <div class="mystic-card altar-panel">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                <div>
-                  <div class="section-kicker" id="altar-method-kicker">Altar Virtual · Tres Monedas</div>
-                  <h2 style="font-family:var(--font-display); font-size:1.25rem; color:var(--gold-bright); margin:0;" id="altar-heading">
-                    Lanzamiento de la Línea 1 (Base)
-                  </h2>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-casting" title="Reiniciar las 6 líneas">↺ Reiniciar</button>
-              </div>
-
-              <!-- Caja dinámica del método de lanzamiento / ingreso manual -->
-              <div class="cast-box" id="cast-interactive-box"></div>
-
-              <!-- Constructor visual del Hexagrama (Línea 1 abajo -> Línea 6 arriba) -->
-              <div class="hex-builder-card">
+            <!-- Registro progresivo del Hexagrama (Abajo → Arriba) -->
+            <div class="mystic-card hex-record-card">
+              <div class="hex-builder-card" style="background:transparent; border:none; padding:0;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="font-family:var(--font-display); font-size:0.82rem; letter-spacing:0.1em; color:var(--gold); text-transform:uppercase;">
-                    Construcción del Hexagrama (Abajo → Arriba)
+                    Trazo del Hexagrama (Abajo → Arriba)
                   </span>
-                  <span id="lines-count-badge" style="font-size:0.78rem; color:var(--jade);">0 / 6 líneas</span>
+                  <span id="lines-count-badge" style="font-size:0.8rem; color:var(--jade);">0 / 6 líneas</span>
                 </div>
 
                 <div class="hex-lines-stack" id="hex-lines-stack"></div>
 
                 <div class="cast-log-list" id="cast-log-list">
-                  <div style="font-style:italic; text-align:center;">Las anotaciones de cada lanzamiento aparecerán aquí...</div>
+                  <div style="font-style:italic; text-align:center;">Cada lanzamiento quedará registrado aquí...</div>
                 </div>
-              </div>
-
-              <!-- CTA final al completar las 6 líneas -->
-              <div id="cast-complete-cta" style="display:none; text-align:center; padding-top:4px;">
-                <div id="cast-complete-preview" style="font-family:var(--font-serif); font-size:1.15rem; color:var(--gold-bright); margin-bottom:12px;"></div>
-                <button type="button" class="btn btn-gold" id="btn-reveal-oracle" style="width:100%; padding:15px 24px; font-size:0.92rem;">
-                  ✨ Abrir Interpretación del Libro y Consejo de Confucio →
-                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ==================== PASO 5: REVELACIÓN, LIBRO Y CONFUCIO ==================== -->
+        <!-- ==================== PASO 5: REVELACIÓN, RUEDA RESULTANTE, CONFUCIO Y LIBRO ==================== -->
         <div id="stage-5" class="ritual-stage">
-          <!-- Cabecera Resumen del Oráculo -->
-          <div class="mystic-card result-summary-banner">
-            <div>
-              <div class="section-kicker" id="result-meta-kicker">Revelación del Oráculo</div>
-              <div class="hex-pair-display" id="result-hex-pair"></div>
-            </div>
-            <div class="result-actions">
-              <button type="button" class="btn btn-gold" id="btn-download-pdf">📜 Descargar Lectura en PDF</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-new-consultation">☯ Nueva Consulta</button>
+          <!-- Cabecera Resumen: Hexagramas + Rueda Resultante debajo del dibujo del hexagrama -->
+          <div class="mystic-card result-hero-card">
+            <div class="section-kicker" id="result-meta-kicker" style="text-align:center;">Revelación del Oráculo</div>
+            <div class="hex-pair-display" id="result-hex-pair" style="justify-content:center; margin-top:12px;"></div>
+
+            <!-- Rueda circular resultante debajo del dibujo del hexagrama -->
+            <div class="result-wheel-showcase">
+              <div class="result-wheel-caption">Mandala Circular Resultante de tu Consulta</div>
+              <div class="wheel-stage result-wheel-stage">
+                <div id="result-wheel-container" class="wheel-mount"></div>
+              </div>
+              <div class="result-wheel-legend" id="result-wheel-legend"></div>
             </div>
           </div>
 
@@ -353,7 +383,7 @@
                   <input type="text" id="result-edit-question" class="mystic-input" style="font-size:0.98rem; padding:10px 12px;" placeholder="Tu pregunta al I Ching..." />
                   <textarea id="result-edit-details" class="mystic-textarea" rows="3" style="font-size:0.95rem; padding:10px 12px;" placeholder="Detalles de tu vida o situación actual..."></textarea>
                   <div style="display:flex; justify-content:flex-end;">
-                    <button type="button" class="btn btn-jade btn-sm" id="btn-reconsult-confucius">✦ Solicitar Nueva Interpretación con estos Detalles</button>
+                    <button type="button" class="btn btn-jade btn-sm" id="btn-reconsult-confucius">✦ Solicitar Nueva Interpretación</button>
                   </div>
                 </div>
               </details>
@@ -389,6 +419,18 @@
               </h2>
               <div class="book-tabs" id="result-book-tabs"></div>
               <div class="book-passage-scroll" id="result-book-content"></div>
+            </div>
+          </div>
+
+          <!-- Acciones finales al pie de toda la lectura: Descargar PDF y Nueva Consulta -->
+          <div class="mystic-card result-footer-actions">
+            <div class="section-kicker">Atesora tu Consulta</div>
+            <p class="result-footer-text">
+              Cuando hayas terminado de leer el libro y dialogar con el Maestro Confucio, descarga tu lectura completa en PDF con los símbolos y la rueda resultante.
+            </p>
+            <div class="result-footer-buttons">
+              <button type="button" class="btn btn-gold" id="btn-download-pdf">📜 Descargar Lectura en PDF</button>
+              <button type="button" class="btn btn-ghost" id="btn-new-consultation">☯ Nueva Consulta</button>
             </div>
           </div>
         </div>
@@ -447,24 +489,6 @@
         </div>
       </section>
     </main>
-  </div>
-
-  <!-- ==================== MODAL DE CONFIGURACIÓN IA ==================== -->
-  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="mystic-card modal-box">
-      <div class="section-kicker">Conexión Segura · DeepSeek AI</div>
-      <h3 id="settings-title" class="section-title" style="font-size:1.35rem;">Servidor Proxy del Maestro Confucio</h3>
-      <p style="color:var(--text-warm); font-size:0.9rem; margin-top:0;">
-        La aplicación se conecta de forma segura a <strong>DeepSeek</strong> mediante tu Cloudflare Worker sin exponer ninguna clave API en el navegador. Si alguna vez despliegas otro Worker, puedes cambiar su URL aquí.
-      </p>
-      <label class="field-label" for="settings-api-input">URL del Cloudflare Worker (opcional)</label>
-      <input type="url" id="settings-api-input" class="mystic-input" style="font-size:0.95rem; padding:10px 14px;" placeholder="https://iching-confucio-proxy.antoniosegura3d.workers.dev" />
-      <p id="settings-key-status" style="font-size:0.82rem; color:var(--jade); margin:8px 0 18px;"></p>
-      <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-settings">Cancelar</button>
-        <button type="button" class="btn btn-gold btn-sm" id="btn-save-settings">Guardar</button>
-      </div>
-    </div>
   </div>
 
   <!-- ==================== MODAL GUÍA DE INSTALACIÓN PWA ==================== -->

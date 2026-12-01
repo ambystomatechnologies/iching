@@ -17,6 +17,7 @@ class IChingWheel {
     this.cx = 400;
     this.cy = 400;
     this.currentRotation = 0;
+    this.uid = "w" + Math.random().toString(36).slice(2, 8);
 
     // Estado de iluminación progresiva
     this.partialBinary = ""; // ej. "101" tras 3 lanzamientos
@@ -155,19 +156,19 @@ class IChingWheel {
     // --- Defs: gradientes y resplandores dorados ---
     const defs = mk("defs", {}, svg);
 
-    const glowGold = mk("filter", { id: "wheelGlowGold", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+    const glowGold = mk("filter", { id: `wheelGlowGold_${this.uid}`, x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
     mk("feGaussianBlur", { stdDeviation: "4", result: "blur" }, glowGold);
     const mergeGold = mk("feMerge", {}, glowGold);
     mk("feMergeNode", { in: "blur" }, mergeGold);
     mk("feMergeNode", { in: "SourceGraphic" }, mergeGold);
 
-    const glowJade = mk("filter", { id: "wheelGlowJade", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+    const glowJade = mk("filter", { id: `wheelGlowJade_${this.uid}`, x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
     mk("feGaussianBlur", { stdDeviation: "3.5", result: "blur" }, glowJade);
     const mergeJade = mk("feMerge", {}, glowJade);
     mk("feMergeNode", { in: "blur" }, mergeJade);
     mk("feMergeNode", { in: "SourceGraphic" }, mergeJade);
 
-    const radBg = mk("radialGradient", { id: "wheelCoreBg", cx: "50%", cy: "50%", r: "50%" }, defs);
+    const radBg = mk("radialGradient", { id: `wheelCoreBg_${this.uid}`, cx: "50%", cy: "50%", r: "50%" }, defs);
     mk("stop", { offset: "0%", "stop-color": "#1a1714" }, radBg);
     mk("stop", { offset: "70%", "stop-color": "#0d1018" }, radBg);
     mk("stop", { offset: "100%", "stop-color": "#06080d" }, radBg);
@@ -175,7 +176,7 @@ class IChingWheel {
     // Halo exterior sutil fijo
     mk("circle", {
       cx: this.cx, cy: this.cy, r: 396,
-      fill: "url(#wheelCoreBg)",
+      fill: `url(#wheelCoreBg_${this.uid})`,
       stroke: "rgba(212, 175, 55, 0.45)",
       "stroke-width": "1.6"
     }, svg);
@@ -440,7 +441,7 @@ class IChingWheel {
       fill: "#f2d680",
       stroke: "#090b10",
       "stroke-width": "1",
-      filter: "url(#wheelGlowGold)"
+      filter: `url(#wheelGlowGold_${this.uid})`
     }, pointer);
 
     this.svg = svg;
@@ -557,7 +558,7 @@ class IChingWheel {
     path.setAttribute("stroke", "#66c9a8");
     path.setAttribute("stroke-width", "3");
     path.setAttribute("stroke-dasharray", "8 6");
-    path.setAttribute("filter", "url(#wheelGlowJade)");
+    path.setAttribute("filter", `url(#wheelGlowJade_${this.uid})`);
     path.setAttribute("class", "wheel-transform-arc");
     this.arcLayer.appendChild(path);
 

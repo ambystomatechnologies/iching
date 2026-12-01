@@ -2609,3 +2609,676 @@ body {
     gap: 6px;
   }
 }
+
+
+/* ============================================================================
+   REDISEÑO MÍSTICO v2: HEADER COMPACTO, MENÚ DESPLEGABLE, INSTRUMENTO CHINO,
+   BARRA DE LOTO EN AGUA, CUENCO QUE SE VACÍA, ESPECTRO EN RUEDA Y RESULTADO
+   ============================================================================ */
+
+/* --- Cabecera compacta de una sola fila --- */
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Botón único de instrumento tradicional chino (Pipa) junto al nombre */
+.instrument-btn {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.16), rgba(14, 19, 32, 0.9));
+  color: var(--gold-bright);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.28s ease;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.15);
+}
+
+.instrument-btn:hover {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+  transform: scale(1.05);
+}
+
+.instrument-btn .mute-slash {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.instrument-btn .sound-wave {
+  opacity: 0.9;
+  transition: opacity 0.25s ease;
+}
+
+.instrument-btn.is-muted {
+  color: var(--text-muted);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(14, 19, 32, 0.72);
+  box-shadow: none;
+}
+
+.instrument-btn.is-muted .sound-wave {
+  opacity: 0;
+}
+
+.instrument-btn.is-muted .mute-slash {
+  opacity: 0.95;
+  stroke: #e06c75;
+}
+
+/* Menú desplegable en esquina superior derecha */
+.menu-wrapper {
+  position: relative;
+}
+
+.menu-trigger-btn {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: rgba(16, 22, 38, 0.88);
+  color: var(--gold-bright);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.24s ease;
+}
+
+.menu-trigger-btn:hover,
+.menu-trigger-btn[aria-expanded="true"] {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.18);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+}
+
+.nav-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(10, 14, 24, 0.97);
+  border: 1px solid var(--border-gold-strong);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.82), 0 0 24px rgba(212, 175, 55, 0.18);
+  backdrop-filter: blur(14px);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 220;
+}
+
+.nav-dropdown.open {
+  display: flex;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.nav-dropdown-item {
+  appearance: none;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-ivory);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 11px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.nav-dropdown-item:hover {
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-bright);
+}
+
+.nav-dropdown-item.active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(145, 110, 26, 0.18));
+  border-color: rgba(244, 218, 136, 0.45);
+  color: var(--gold-bright);
+}
+
+/* --- Barra de progreso ultra-delgada: flujo de agua con flor de loto (sin texto) --- */
+.lotus-progress {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  height: 26px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+}
+
+.lotus-stream-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 25, 40, 0.85);
+  border: 1px solid rgba(88, 209, 181, 0.24);
+  overflow: hidden;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.lotus-stream-water {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #134e5e 0%, #2b9d8f 42%, #58d1b5 78%, #d8f5ec 100%);
+  box-shadow: 0 0 14px rgba(88, 209, 181, 0.55);
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.water-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 35%,
+    rgba(244, 218, 136, 0.35) 55%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: streamFlow 2.4s linear infinite;
+}
+
+@keyframes streamFlow {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.lotus-float-anchor {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -56%);
+  transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lotus-svg {
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(245, 205, 222, 0.65)) drop-shadow(0 0 12px rgba(88, 209, 181, 0.45));
+  animation: lotusBob 3.2s ease-in-out infinite;
+}
+
+@keyframes lotusBob {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-2.5px) rotate(2.5deg); }
+}
+
+/* --- Paso 2: Cuenco con agua viva, inmersión al tocar y drenaje --- */
+.wash-card {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.wash-virtual-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.wash-physical-panel {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.basin-stone-floor {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #1d212b 0%, #10131b 55%, #07090e 100%);
+  z-index: 1;
+}
+
+#wash-canvas {
+  z-index: 2;
+}
+
+.basin-items {
+  z-index: 3;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.85s ease;
+}
+
+.basin-items.is-hovering {
+  filter: brightness(0.76) saturate(0.62);
+  animation: gentleLevitate 2.8s ease-in-out infinite;
+}
+
+@keyframes gentleLevitate {
+  0%, 100% { transform: translateY(-6px) scale(1.03); }
+  50% { transform: translateY(-13px) scale(1.05); }
+}
+
+.basin-items.is-dropping {
+  animation: plungeIntoWater 0.65s cubic-bezier(0.32, 0, 0.4, 1) forwards;
+}
+
+@keyframes plungeIntoWater {
+  0% { transform: translateY(-14px) scale(1.06); }
+  60% { transform: translateY(10px) scale(0.88); }
+  100% { transform: translateY(2px) scale(0.94); }
+}
+
+.basin-items.is-washing {
+  filter: brightness(1.04) saturate(1.05);
+  animation: swirlWash 1.2s ease-in-out infinite;
+}
+
+@keyframes swirlWash {
+  0%, 100% { transform: translate(0, 2px) rotate(-3deg) scale(0.95); }
+  50% { transform: translate(0, -2px) rotate(3deg) scale(0.97); }
+}
+
+.basin-items.is-gleaming {
+  filter: brightness(1.24) saturate(1.28) drop-shadow(0 0 18px rgba(244, 218, 136, 0.65));
+  transform: translateY(0) scale(1);
+}
+
+.wash-gleam-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(248, 229, 157, 0.34), transparent 62%);
+  transition: opacity 0.9s ease;
+}
+
+.wash-gleam-layer.is-active {
+  opacity: 1;
+  animation: gleamPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gleamPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.wash-mystic-prompt {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--gold-bright);
+  margin: 0;
+  min-height: 28px;
+  max-width: 520px;
+}
+
+.wash-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+/* --- Paso 4: Altar Unificado (Rueda + Espectro + Monedas/Palos directo debajo) --- */
+.cast-unified-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.wheel-altar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.altar-top-strip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.altar-line-pill {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+  text-transform: uppercase;
+}
+
+.wheel-mount {
+  width: 100%;
+  height: 100%;
+}
+
+/* Capa espectral brillante del hexagrama sobre la rueda */
+.wheel-spectral-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wheel-spectral-overlay.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.spectral-card {
+  padding: 18px 24px;
+  border-radius: 22px;
+  background: radial-gradient(circle, rgba(10, 14, 26, 0.78) 0%, rgba(7, 10, 18, 0.42) 72%, transparent 100%);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 0 42px rgba(244, 218, 136, 0.22), 0 0 80px rgba(88, 209, 181, 0.14);
+}
+
+.wheel-spectral-overlay.is-final .spectral-card {
+  background: radial-gradient(circle, rgba(10, 15, 28, 0.84) 0%, rgba(8, 12, 22, 0.58) 70%, transparent 100%);
+  border: 1px solid rgba(244, 218, 136, 0.42);
+  animation: spectralAura 3.4s ease-in-out infinite;
+}
+
+@keyframes spectralAura {
+  0%, 100% {
+    box-shadow: 0 0 36px rgba(244, 218, 136, 0.38), 0 0 70px rgba(88, 209, 181, 0.22);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 0 58px rgba(244, 218, 136, 0.64), 0 0 105px rgba(88, 209, 181, 0.38);
+    transform: translateY(-4px);
+  }
+}
+
+.spectral-hex-svg {
+  width: 146px;
+  height: 156px;
+  filter: drop-shadow(0 0 14px rgba(244, 218, 136, 0.88)) drop-shadow(0 0 28px rgba(88, 209, 181, 0.48));
+}
+
+.spectral-hex-label {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: #fff6da;
+  text-shadow: 0 0 14px rgba(244, 218, 136, 0.85), 0 2px 6px rgba(0, 0, 0, 0.9);
+  text-align: center;
+}
+
+.spectral-hex-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #9fffe8;
+  text-shadow: 0 0 12px rgba(88, 209, 181, 0.85), 0 2px 6px rgba(0, 0, 0, 0.9);
+  text-align: center;
+}
+
+/* Dock directo debajo de la rueda: monedas o palos tocables directamente */
+.cast-dock {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 12px 10px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 50% 50%, rgba(212, 175, 55, 0.09), rgba(8, 11, 20, 0.78));
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  text-align: center;
+}
+
+.coins-tappable-stage {
+  cursor: pointer;
+  padding: 10px 6px 4px;
+  border-radius: var(--radius-md);
+  transition: background 0.25s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.coins-tappable-stage:hover {
+  background: rgba(212, 175, 55, 0.07);
+}
+
+.coins-tappable-stage.is-busy {
+  cursor: default;
+  pointer-events: none;
+}
+
+.tap-cue {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--gold-bright);
+  margin-top: 22px;
+  letter-spacing: 0.02em;
+}
+
+/* Lanzamiento dinámico de las 3 monedas (vuelo, giro 3D, rebote y asentamiento) */
+.cast-coin.fly-0 {
+  animation: coinThrow0 1.25s cubic-bezier(0.24, 0.78, 0.36, 1) forwards;
+}
+.cast-coin.fly-1 {
+  animation: coinThrow1 1.32s cubic-bezier(0.22, 0.8, 0.34, 1) forwards;
+}
+.cast-coin.fly-2 {
+  animation: coinThrow2 1.28s cubic-bezier(0.25, 0.76, 0.38, 1) forwards;
+}
+
+@keyframes coinThrow0 {
+  0%   { transform: translate(0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+  32%  { transform: translate(-18px, -115px) rotateX(620deg) rotateY(220deg) rotateZ(-45deg) scale(1.18); }
+  62%  { transform: translate(-6px, 6px) rotateX(1080deg) rotateY(360deg) rotateZ(-14deg) scale(0.95); }
+  74%  { transform: translate(-3px, -24px) rotateX(1260deg) rotateY(360deg) rotateZ(10deg) scale(1.03); }
+  86%  { transform: translate(1px, 3px) rotateX(1420deg) rotateY(360deg) rotateZ(-5deg) scale(0.99); }
+  94%  { transform: translate(0, -6px) rotateX(1440deg) rotateY(360deg) rotateZ(2deg) scale(1); }
+  100% { transform: translate(0, 0) rotateX(1440deg) rotateY(360deg) rotateZ(0deg) scale(1); }
+}
+
+@keyframes coinThrow1 {
+  0%   { transform: translate(0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+  34%  { transform: translate(4px, -132px) rotateX(720deg) rotateY(-240deg) rotateZ(35deg) scale(1.22); }
+  65%  { transform: translate(2px, 8px) rotateX(1180deg) rotateY(-360deg) rotateZ(12deg) scale(0.94); }
+  78%  { transform: translate(-2px, -28px) rotateX(1350deg) rotateY(-360deg) rotateZ(-8deg) scale(1.04); }
+  90%  { transform: translate(0, 3px) rotateX(1440deg) rotateY(-360deg) rotateZ(4deg) scale(0.99); }
+  100% { transform: translate(0, 0) rotateX(1440deg) rotateY(-360deg) rotateZ(0deg) scale(1); }
+}
+
+@keyframes coinThrow2 {
+  0%   { transform: translate(0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+  30%  { transform: translate(18px, -118px) rotateX(660deg) rotateY(260deg) rotateZ(50deg) scale(1.18); }
+  63%  { transform: translate(5px, 6px) rotateX(1120deg) rotateY(360deg) rotateZ(16deg) scale(0.95); }
+  76%  { transform: translate(2px, -22px) rotateX(1300deg) rotateY(360deg) rotateZ(-9deg) scale(1.03); }
+  88%  { transform: translate(-1px, 3px) rotateX(1440deg) rotateY(360deg) rotateZ(4deg) scale(0.99); }
+  100% { transform: translate(0, 0) rotateX(1440deg) rotateY(360deg) rotateZ(0deg) scale(1); }
+}
+
+/* Animación dinámica de los palos de milenrama al dividirse */
+.stalks-tappable-stage {
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  transition: background 0.25s ease;
+  user-select: none;
+}
+
+.stalks-tappable-stage:hover {
+  background: rgba(88, 209, 181, 0.06);
+}
+
+.stalks-tappable-stage.is-sweeping .stalk-heap-left {
+  animation: stalkSweepLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stalks-tappable-stage.is-sweeping .stalk-heap-right {
+  animation: stalkSweepRight 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stalkSweepLeft {
+  0%   { transform: translateX(18px) rotate(6deg); }
+  45%  { transform: translateX(-12px) translateY(-10px) rotate(-9deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes stalkSweepRight {
+  0%   { transform: translateX(-18px) rotate(-6deg); }
+  45%  { transform: translateX(12px) translateY(-10px) rotate(9deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+/* --- Paso 5: Rueda Resultante debajo del hexagrama y botones al final --- */
+.result-hero-card {
+  margin-bottom: 24px;
+}
+
+.result-wheel-showcase {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.result-wheel-caption {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.result-wheel-stage {
+  max-width: 440px;
+}
+
+.result-wheel-legend {
+  margin-top: 12px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--text-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.result-footer-actions {
+  margin-top: 26px;
+  text-align: center;
+  padding: 26px 22px;
+}
+
+.result-footer-text {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  color: var(--text-warm);
+  max-width: 620px;
+  margin: 0 auto 18px;
+}
+
+.result-footer-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* --- Responsive para la nueva estructura v2 --- */
+@media (max-width: 1060px) {
+  .cast-unified-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    flex-wrap: nowrap;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .topbar-left {
+    gap: 8px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .brand-title {
+    font-size: 0.94rem;
+    letter-spacing: 0.08em;
+  }
+  .brand-taiji {
+    width: 30px;
+    height: 30px;
+  }
+  .instrument-btn,
+  .menu-trigger-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .btn-install-pwa {
+    padding: 6px 10px;
+    font-size: 0.68rem;
+  }
+  .lotus-progress {
+    margin-bottom: 12px;
+    height: 22px;
+  }
+  .wheel-altar-card {
+    padding: 14px 10px;
+  }
+  .result-wheel-stage {
+    max-width: min(350px, 88vw);
+  }
+  .spectral-hex-svg {
+    width: 120px;
+    height: 128px;
+  }
+  .result-footer-buttons .btn {
+    width: 100%;
+    max-width: 340px;
+  }
+}
