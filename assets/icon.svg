@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#080b13"/>
+
+  <!-- Resplandor místico por capas -->
+  <circle cx="256" cy="256" r="219.5" fill="#141c30" fill-opacity="0.85"/>
+  <circle cx="256" cy="256" r="190.7" fill="#111728" fill-opacity="0.95"/>
+  <circle cx="256" cy="256" r="144.2" fill="#d4af37" fill-opacity="0.08"/>
+
+  <!-- Anillos ornamentales dorados -->
+  <circle cx="256" cy="256" r="208.3" fill="none" stroke="#d4af37" stroke-width="6.5"/>
+  <circle cx="256" cy="256" r="199.0" fill="none" stroke="#f5dd8f" stroke-opacity="0.45" stroke-width="1.9"/>
+  <circle cx="256" cy="256" r="189.7" fill="none" stroke="#d4af37" stroke-opacity="0.38" stroke-width="2.3" stroke-dasharray="6 8"/>
+
+  <!-- 8 Trigramas (Bagua) -->
+  <line x1="231.8" y1="129.5" x2="280.2" y2="129.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="231.8" y1="110.9" x2="280.2" y2="110.9" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="231.8" y1="92.3" x2="280.2" y2="92.3" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="328.3" y1="149.5" x2="340.8" y2="162.0" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="350.0" y1="171.2" x2="362.5" y2="183.7" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="341.5" y1="136.3" x2="375.7" y2="170.5" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="354.6" y1="123.2" x2="388.8" y2="157.4" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="382.5" y1="231.8" x2="382.5" y2="249.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="382.5" y1="262.5" x2="382.5" y2="280.2" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="401.1" y1="231.8" x2="401.1" y2="280.2" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="419.7" y1="231.8" x2="419.7" y2="249.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="419.7" y1="262.5" x2="419.7" y2="280.2" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="362.5" y1="328.3" x2="350.0" y2="340.8" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="340.8" y1="350.0" x2="328.3" y2="362.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="375.7" y1="341.5" x2="363.2" y2="354.0" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="354.0" y1="363.2" x2="341.5" y2="375.7" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="388.8" y1="354.6" x2="354.6" y2="388.8" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="280.2" y1="382.5" x2="262.5" y2="382.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="249.5" y1="382.5" x2="231.8" y2="382.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="280.2" y1="401.1" x2="262.5" y2="401.1" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="249.5" y1="401.1" x2="231.8" y2="401.1" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="280.2" y1="419.7" x2="262.5" y2="419.7" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="249.5" y1="419.7" x2="231.8" y2="419.7" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="183.7" y1="362.5" x2="149.5" y2="328.3" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="170.5" y1="375.7" x2="158.0" y2="363.2" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="148.8" y1="354.0" x2="136.3" y2="341.5" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="157.4" y1="388.8" x2="144.9" y2="376.3" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="135.7" y1="367.1" x2="123.2" y2="354.6" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="129.5" y1="280.2" x2="129.5" y2="231.8" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="110.9" y1="280.2" x2="110.9" y2="262.5" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="110.9" y1="249.5" x2="110.9" y2="231.8" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="92.3" y1="280.2" x2="92.3" y2="231.8" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="149.5" y1="183.7" x2="183.7" y2="149.5" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="136.3" y1="170.5" x2="170.5" y2="136.3" stroke="#f3d780" stroke-width="8.4" stroke-linecap="round"/><line x1="123.2" y1="157.4" x2="135.7" y2="144.9" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/><line x1="144.9" y1="135.7" x2="157.4" y2="123.2" stroke="#d4af37" stroke-width="8.4" stroke-linecap="round"/>
+
+  <!-- Anillo interior del Taijitu -->
+  <circle cx="256" cy="256" r="104.2" fill="#070a12" stroke="#d4af37" stroke-width="4.7"/>
+
+  <!-- Taijitu Central (Yin-Yang) -->
+  <circle cx="256" cy="256" r="89.3" fill="#0b0f1b" stroke="#f3d780" stroke-width="4.2"/>
+  <path d="M 256 166.72
+           A 89.28 89.28 0 0 1 256 345.28
+           A 44.64 44.64 0 0 1 256 256.00
+           A 44.64 44.64 0 0 0 256 166.72 Z"
+        fill="#f2e2bc"/>
+  <circle cx="256" cy="211.36" r="13.39" fill="#f2e2bc"/>
+  <circle cx="256" cy="300.64" r="13.39" fill="#0b0f1b"/>
+</svg>

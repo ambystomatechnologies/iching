@@ -1,0 +1,2200 @@
+/* ============================================================================
+   I CHING — EL LIBRO DE LOS CAMBIOS
+   Estética Mística Nocturna (Obsidiana, Oro Antiguo, Jade Imperial, Bermellón)
+   ============================================================================ */
+
+:root {
+  --bg-void: #06070c;
+  --bg-obsidian: #0b0e17;
+  --bg-surface: #111624;
+  --bg-surface-elevated: #171e30;
+  --bg-glass: rgba(16, 21, 35, 0.78);
+  --border-gold: rgba(212, 175, 55, 0.34);
+  --border-gold-strong: rgba(242, 214, 128, 0.68);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+
+  --gold: #d4af37;
+  --gold-bright: #f4da88;
+  --gold-soft: #b8943a;
+  --jade: #58d1b5;
+  --jade-deep: #1e5f55;
+  --crimson: #a82832;
+  --crimson-soft: rgba(168, 40, 50, 0.25);
+
+  --text-ivory: #f2ead9;
+  --text-warm: #d6cbb5;
+  --text-muted: #989388;
+
+  --font-display: "Cinzel", "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-hanzi: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-mystic: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 55, 0.14);
+  --shadow-gold-glow: 0 0 28px rgba(212, 175, 55, 0.25);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0%, #151b2e 0%, #090c14 48%, #05060a 100%);
+  color: var(--text-ivory);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lienzo ambiental de partículas de incienso / polvo estelar */
+#ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================================
+   BARRA DE NAVEGACIÓN SUPERIOR
+   ============================================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  background: rgba(8, 10, 18, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-gold);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brand-taiji {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.2), transparent 72%);
+  border: 1px solid var(--border-gold);
+  animation: slowSpin 38s linear infinite;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-hanzi {
+  font-family: var(--font-hanzi);
+  color: var(--gold);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.brand-sub {
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(18, 24, 38, 0.72);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.nav-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-warm);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(168, 128, 36, 0.18));
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px rgba(244, 218, 136, 0.45), 0 0 18px rgba(212, 175, 55, 0.18);
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-install-pwa {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold-strong);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(145, 110, 26, 0.22));
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
+}
+
+.btn-install-pwa:hover {
+  background: linear-gradient(135deg, #e8c765, #bf9226);
+  color: #080a12;
+  border-color: #f8e5a1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.36);
+}
+
+.btn-install-pwa.is-ready {
+  background: linear-gradient(135deg, #e5c35e 0%, #c69a2b 55%, #9d761b 100%);
+  color: #080a12;
+  border-color: #f8e5a1;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.42);
+}
+
+.pwa-help-list {
+  margin: 10px 0 12px;
+  padding-left: 20px;
+  color: var(--text-ivory);
+}
+
+.pwa-help-list li {
+  margin-bottom: 8px;
+}
+
+.audio-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(18, 24, 38, 0.75);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  background: rgba(18, 24, 38, 0.8);
+  color: var(--gold-bright);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  font-size: 0.95rem;
+}
+
+.icon-btn:hover {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.16);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+}
+
+.icon-btn.is-off {
+  opacity: 0.45;
+  color: var(--text-muted);
+}
+
+.audio-pill .icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+}
+
+.volume-slider {
+  width: 68px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* ============================================================================
+   CONTENEDOR PRINCIPAL Y VISTAS
+   ============================================================================ */
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 22px 64px;
+}
+
+.view-section {
+  display: none;
+  animation: fadeSlideIn 0.45s ease;
+}
+
+.view-section.active {
+  display: block;
+}
+
+/* ============================================================================
+   STEPPER DE PROGRESO DEL RITUAL
+   ============================================================================ */
+.ritual-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 28px;
+  padding: 12px 18px;
+  max-width: 960px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: all 0.28s ease;
+  cursor: default;
+}
+
+.step-pill .step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.step-pill.is-active {
+  color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--border-gold-strong);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.2);
+}
+
+.step-pill.is-active .step-num {
+  background: var(--gold);
+  color: #090b12;
+  border-color: var(--gold-bright);
+}
+
+.step-pill.is-done {
+  color: var(--jade);
+  cursor: pointer;
+}
+
+.step-pill.is-done:hover {
+  background: rgba(88, 209, 181, 0.1);
+}
+
+.step-pill.is-done .step-num {
+  background: rgba(88, 209, 181, 0.18);
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.step-sep {
+  color: rgba(212, 175, 55, 0.35);
+  font-size: 0.85rem;
+}
+
+/* ============================================================================
+   TARJETAS Y BOTONES MÍSTICOS
+   ============================================================================ */
+.mystic-card {
+  position: relative;
+  background: linear-gradient(165deg, rgba(19, 25, 42, 0.92), rgba(10, 13, 23, 0.96));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-mystic);
+  overflow: hidden;
+}
+
+.mystic-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: calc(var(--radius-lg) - 5px);
+  pointer-events: none;
+}
+
+.section-kicker {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.6vw, 2.3rem);
+  font-weight: 600;
+  color: var(--gold-bright);
+  margin: 0 0 10px;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+
+.section-lead {
+  font-family: var(--font-serif);
+  font-size: 1.16rem;
+  color: var(--text-warm);
+  max-width: 740px;
+  margin: 0 auto 24px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-gold);
+  background: rgba(20, 26, 42, 0.9);
+  color: var(--text-ivory);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(212, 175, 55, 0.22);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #e5c35e 0%, #c69a2b 52%, #9a741b 100%);
+  color: #090b12;
+  border-color: #f8e3a1;
+  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.28);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f3d77f 0%, #d4aa38 55%, #b18621 100%);
+  color: #06070c;
+  box-shadow: 0 10px 32px rgba(212, 175, 55, 0.42);
+}
+
+.btn-jade {
+  background: linear-gradient(135deg, rgba(46, 196, 182, 0.25), rgba(20, 95, 88, 0.45));
+  border-color: rgba(88, 209, 181, 0.65);
+  color: #b7fff0;
+}
+
+.btn-jade:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(46, 196, 182, 0.38), rgba(24, 118, 108, 0.58));
+  color: #ffffff;
+  border-color: #88f7df;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: rgba(212, 175, 55, 0.24);
+  color: var(--text-warm);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.74rem;
+}
+
+/* ============================================================================
+   PASO 1: SELECCIÓN DE CAMINO Y MÉTODO
+   ============================================================================ */
+.ritual-stage {
+  display: none;
+  animation: fadeSlideIn 0.45s ease;
+}
+
+.ritual-stage.active {
+  display: block;
+}
+
+.hero-welcome {
+  text-align: center;
+  padding: 18px 12px 10px;
+}
+
+.hero-symbol-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.choice-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 26px 0 28px;
+}
+
+.mode-group-card {
+  background: rgba(12, 16, 28, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all 0.28s ease;
+}
+
+.mode-group-card:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+.mode-group-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.mode-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.04));
+  border: 1px solid var(--border-gold);
+  flex-shrink: 0;
+}
+
+.mode-group-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--gold-bright);
+  margin: 0;
+}
+
+.mode-group-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin: 0 0 18px;
+}
+
+.method-options {
+  display: grid;
+  gap: 12px;
+}
+
+.method-option {
+  position: relative;
+  text-align: left;
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(19, 25, 42, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  color: var(--text-ivory);
+  cursor: pointer;
+  transition: all 0.24s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.method-option:hover {
+  background: rgba(28, 36, 58, 0.85);
+  border-color: rgba(212, 175, 55, 0.52);
+  transform: translateY(-1px);
+}
+
+.method-option.selected {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(24, 34, 56, 0.95));
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.2), inset 0 0 0 1px rgba(244, 218, 136, 0.4);
+}
+
+.method-badge-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.method-name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--gold-bright);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.method-tag {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(88, 209, 181, 0.14);
+  color: var(--jade);
+  border: 1px solid rgba(88, 209, 181, 0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.method-desc {
+  font-size: 0.86rem;
+  color: var(--text-warm);
+  opacity: 0.88;
+}
+
+/* ============================================================================
+   PASO 2: PURIFICACIÓN RITUAL — CUENCO DE AGUA SAGRADA
+   ============================================================================ */
+.wash-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 460px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.basin-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.sacred-basin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #1d3948 0%, #0f2431 46%, #08131c 80%, #050a10 100%);
+  border: 6px solid #2b261d;
+  box-shadow:
+    inset 0 0 42px rgba(0, 0, 0, 0.85),
+    inset 0 0 18px rgba(88, 209, 181, 0.18),
+    0 0 0 2px rgba(212, 175, 55, 0.45),
+    0 20px 55px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  cursor: grab;
+}
+
+.sacred-basin:active {
+  cursor: grabbing;
+}
+
+.sacred-basin.is-pure {
+  box-shadow:
+    inset 0 0 48px rgba(244, 218, 136, 0.22),
+    0 0 0 2px var(--gold-bright),
+    0 0 45px rgba(212, 175, 55, 0.35);
+}
+
+#wash-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.basin-items {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 2;
+  pointer-events: none;
+  transition: filter 0.35s ease;
+}
+
+/* Monedas dentro del cuenco de agua */
+.basin-coin {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #f5d87e, #c1942c 58%, #6d4f12 100%);
+  border: 3px solid #e6c25b;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(0, 0, 0, 0.45);
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s ease, filter 0.35s ease;
+}
+
+.basin-coin::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: #0d212d;
+  border: 2px solid #9d7720;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.basin-coin .coin-glyph-top,
+.basin-coin .coin-glyph-bot {
+  position: absolute;
+  font-family: var(--font-hanzi);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(65, 42, 6, 0.85);
+}
+
+.basin-coin .coin-glyph-top { top: 6px; }
+.basin-coin .coin-glyph-bot { bottom: 6px; }
+
+/* Haz de palos de milenrama dentro del cuenco */
+.basin-stalks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transform: rotate(-28deg);
+}
+
+.basin-stalk-bar {
+  width: 5px;
+  height: 195px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e2c275, #9a7432 50%, #5e4419);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.wash-tarnish-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 18, 22, 0.68), rgba(10, 12, 16, 0.42));
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.wash-hint-float {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(6, 9, 15, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wash-progress-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  overflow: hidden;
+  margin: 16px 0 10px;
+}
+
+.wash-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2ec4b6, #d4af37, #f8e59d);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
+  transition: width 0.18s ease-out;
+}
+
+.ritual-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ritual-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(18, 24, 38, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  color: var(--text-warm);
+  font-size: 0.92rem;
+}
+
+.ritual-checklist li.is-checked {
+  border-color: rgba(88, 209, 181, 0.45);
+  color: var(--text-ivory);
+}
+
+/* ============================================================================
+   PASO 3: INTENCIÓN, PREGUNTA Y CONTEXTO PERSONAL
+   ============================================================================ */
+.intention-form {
+  max-width: 820px;
+  margin: 0 auto;
+  display: grid;
+  gap: 20px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 8px;
+}
+
+.field-optional {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.mystic-textarea, .mystic-input {
+  width: 100%;
+  background: rgba(8, 11, 20, 0.86);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  color: var(--text-ivory);
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.55;
+  resize: vertical;
+  transition: all 0.22s ease;
+}
+
+.mystic-textarea:focus, .mystic-input:focus {
+  outline: none;
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+.mystic-textarea::placeholder, .mystic-input::placeholder {
+  color: rgba(152, 147, 136, 0.65);
+  font-style: italic;
+}
+
+.prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chip-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  background: rgba(20, 26, 42, 0.72);
+  color: var(--text-warm);
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+/* ============================================================================
+   PASO 4: ALTAR DE CONSULTA (RUEDA CIRCULAR DARK + TIRADA / INGRESO REAL)
+   ============================================================================ */
+.cast-sanctum {
+  display: grid;
+  grid-template-columns: minmax(340px, 1.08fr) minmax(340px, 0.92fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.wheel-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.wheel-stage {
+  position: relative;
+  width: 100%;
+  max-width: 590px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.iching-wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.75));
+}
+
+.wheel-rotor {
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wheel-node,
+.wheel-hex-slot {
+  transition: opacity 0.45s ease, filter 0.45s ease;
+  cursor: pointer;
+}
+
+.wheel-node.is-dimmed,
+.wheel-hex-slot.is-dimmed {
+  opacity: 0.16;
+}
+
+.wheel-node.is-active-path,
+.wheel-hex-slot.is-active-path {
+  opacity: 1;
+  filter: brightness(1.22) drop-shadow(0 0 6px rgba(212, 175, 55, 0.45));
+}
+
+.wheel-hex-slot:hover {
+  opacity: 1 !important;
+  filter: brightness(1.32);
+}
+
+.wheel-hex-slot.is-primary-hex {
+  opacity: 1 !important;
+  filter: brightness(1.45) drop-shadow(0 0 12px rgba(244, 218, 136, 0.95));
+}
+
+.wheel-hex-slot.is-primary-hex .slot-band-hanzi,
+.wheel-hex-slot.is-primary-hex .slot-band-num {
+  fill: rgba(212, 175, 55, 0.36);
+  stroke: #f7e097;
+  stroke-width: 1.5;
+}
+
+.wheel-hex-slot.is-transformed-hex {
+  opacity: 1 !important;
+  filter: brightness(1.38) drop-shadow(0 0 12px rgba(88, 209, 181, 0.9));
+}
+
+.wheel-hex-slot.is-transformed-hex .slot-band-hanzi,
+.wheel-hex-slot.is-transformed-hex .slot-band-num {
+  fill: rgba(46, 196, 182, 0.32);
+  stroke: #75f0d6;
+  stroke-width: 1.4;
+}
+
+.wheel-hanzi-label {
+  fill: #e7cb74;
+  font-family: var(--font-hanzi);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.wheel-num-label {
+  fill: #dfd4be;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.wheel-transform-arc {
+  stroke-dashoffset: 0;
+  animation: dashFlow 2.6s linear infinite;
+}
+
+.wheel-status-strip {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(9, 12, 20, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wheel-hover-info {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  color: var(--gold-bright);
+}
+
+.wheel-narrow-badge {
+  font-size: 0.78rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.13);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--gold-bright);
+}
+
+/* ============================================================================
+   ALTAR DE MONEDAS / PALOS / MODO FÍSICO
+   ============================================================================ */
+.altar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cast-box {
+  background: rgba(9, 12, 20, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: center;
+}
+
+/* 3 Monedas animadas en el altar */
+.coins-arena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 118px;
+  margin: 12px 0 14px;
+  perspective: 800px;
+}
+
+.cast-coin {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #f8df8c, #c89a2c 56%, #6e4f11 100%);
+  border: 3px solid #ecd073;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65), inset 0 0 12px rgba(0, 0, 0, 0.4);
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease;
+}
+
+.cast-coin.is-yin {
+  background: radial-gradient(circle at 30% 28%, #d4b97c, #8a6c2e 58%, #473614 100%);
+  border-color: #bca05e;
+}
+
+.cast-coin::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: #0b0e17;
+  border: 2px solid #96701d;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.85);
+}
+
+.cast-coin .coin-label-top,
+.cast-coin .coin-label-bot {
+  position: absolute;
+  font-family: var(--font-hanzi);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(45, 28, 4, 0.9);
+}
+
+.cast-coin .coin-label-top { top: 6px; }
+.cast-coin .coin-label-bot { bottom: 6px; }
+
+.cast-coin .coin-val-pill {
+  position: absolute;
+  bottom: -24px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.cast-coin.tossing {
+  animation: coinFlip3D 0.82s cubic-bezier(0.32, 0.85, 0.42, 1);
+}
+
+/* Palos de milenrama en el altar */
+.stalks-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 126px;
+  margin: 10px 0 14px;
+}
+
+.stalk-heaps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.stalk-heap-box {
+  flex: 1;
+  max-width: 170px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(18, 24, 38, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.stalk-visual-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 46px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+
+.mini-stalk {
+  width: 3px;
+  height: 40px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f1d480, #9c7424);
+  transition: transform 0.35s ease;
+}
+
+.stalk-division-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.div-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  color: var(--text-warm);
+}
+
+.div-pill.is-filled {
+  background: rgba(212, 175, 55, 0.24);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+/* Controles para Modo Físico (Vida Real) */
+.physical-coins-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.phys-coin-toggle {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  min-width: 108px;
+  border-radius: var(--radius-md);
+  background: rgba(18, 24, 40, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  color: var(--text-ivory);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.phys-coin-toggle:hover {
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+}
+
+.phys-coin-toggle.is-yang {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.22), rgba(20, 26, 42, 0.9));
+  border-color: var(--gold-bright);
+}
+
+.phys-coin-toggle.is-yin {
+  background: linear-gradient(145deg, rgba(46, 196, 182, 0.14), rgba(16, 22, 36, 0.92));
+  border-color: rgba(88, 209, 181, 0.45);
+}
+
+.phys-coin-disc {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-hanzi);
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: radial-gradient(circle at 30% 30%, #f5da84, #b78924);
+  color: #2c1c03;
+  border: 2px solid #f4dc91;
+}
+
+.phys-coin-toggle.is-yin .phys-coin-disc {
+  background: radial-gradient(circle at 30% 30%, #99b8c9, #3b596b);
+  color: #08121a;
+  border-color: #7cc0d8;
+}
+
+.quick-line-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.quick-line-btn {
+  appearance: none;
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(18, 24, 40, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  color: var(--text-warm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.74rem;
+}
+
+.quick-line-btn strong {
+  font-size: 1.05rem;
+  color: var(--gold-bright);
+}
+
+.quick-line-btn.is-mutating strong {
+  color: var(--jade);
+}
+
+.quick-line-btn:hover {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.14);
+}
+
+.stalk-manual-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.stalk-manual-col {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(18, 24, 38, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.stalk-manual-col label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.stalk-val-toggle {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.stalk-val-btn {
+  flex: 1;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(10, 14, 24, 0.85);
+  color: var(--text-warm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stalk-val-btn.active {
+  background: var(--gold);
+  color: #080a10;
+  border-color: var(--gold-bright);
+}
+
+/* Tabla / Constructor visual de las 6 líneas */
+.hex-builder-card {
+  background: rgba(9, 12, 20, 0.86);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.hex-lines-stack {
+  display: flex;
+  flex-direction: column-reverse; /* Línea 1 abajo, Línea 6 arriba! */
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.hex-line-slot {
+  display: grid;
+  grid-template-columns: 62px 1fr 112px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(19, 25, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.35s ease;
+}
+
+.hex-line-slot.is-current {
+  border-color: rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.hex-line-slot.is-revealed {
+  border-color: rgba(212, 175, 55, 0.28);
+  background: rgba(22, 28, 46, 0.82);
+  animation: lineGlowIn 0.45s ease;
+}
+
+.hex-line-slot.is-changing {
+  border-color: rgba(88, 209, 181, 0.52);
+  box-shadow: inset 0 0 14px rgba(88, 209, 181, 0.1);
+}
+
+.slot-index-label {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.slot-bar-wrap {
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.bar-placeholder {
+  width: 100%;
+  height: 2px;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.25);
+}
+
+.bar-yang {
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #b88c27, #f4da88, #b88c27);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+}
+
+.bar-yin {
+  width: 100%;
+  height: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 18%;
+}
+
+.bar-yin span {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #b88c27, #e8cc74, #b88c27);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+.hex-line-slot.is-changing .bar-yang,
+.hex-line-slot.is-changing .bar-yin span {
+  background: linear-gradient(90deg, #34a89a, #89f5de, #f4da88);
+  box-shadow: 0 0 14px rgba(88, 209, 181, 0.55);
+}
+
+.slot-meta {
+  text-align: right;
+  font-size: 0.76rem;
+  color: var(--text-warm);
+  white-space: nowrap;
+}
+
+.slot-meta .mut-badge {
+  color: var(--jade);
+  font-weight: 700;
+}
+
+.cast-log-list {
+  margin-top: 10px;
+  max-height: 132px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(212, 175, 55, 0.15);
+  padding-top: 8px;
+}
+
+/* ============================================================================
+   PASO 5: RESULTADO, LIBRO DIGITALIZADO Y SANTUARIO DE CONFUCIO
+   ============================================================================ */
+.result-summary-banner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.hex-pair-display {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.hex-hero-pill {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 22px;
+  border-radius: var(--radius-md);
+  background: rgba(9, 12, 22, 0.86);
+  border: 1px solid var(--border-gold);
+  min-width: 280px;
+}
+
+.hex-hero-pill.is-transformed {
+  border-color: rgba(88, 209, 181, 0.55);
+}
+
+.hex-diagram-svg {
+  width: 66px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.hex-hanzi-big {
+  font-family: var(--font-hanzi);
+  font-size: 2.3rem;
+  color: var(--gold-bright);
+  line-height: 1;
+}
+
+.hex-hero-pill.is-transformed .hex-hanzi-big {
+  color: var(--jade);
+}
+
+.mutation-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--jade);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  gap: 4px;
+}
+
+.mutation-arrow .arrow-glyph {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 26px;
+  align-items: start;
+}
+
+/* --- Santuario del Maestro Confucio --- */
+.confucius-sanctuary {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.confucius-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.confucius-portrait-frame {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  padding: 4px;
+  background: conic-gradient(from 0deg, #d4af37, #f8e59d, #58d1b5, #b48a26, #d4af37);
+  box-shadow: 0 0 32px rgba(212, 175, 55, 0.34);
+  flex-shrink: 0;
+}
+
+.confucius-portrait-frame.is-thinking {
+  animation: haloPulse 2s ease-in-out infinite;
+}
+
+.confucius-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #090b12;
+  display: block;
+}
+
+.confucius-title-wrap h2 {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--gold-bright);
+  margin: 0 0 4px;
+}
+
+.confucius-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-warm);
+  margin: 0 0 8px;
+}
+
+.confucius-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(88, 209, 181, 0.12);
+  border: 1px solid rgba(88, 209, 181, 0.35);
+  color: var(--jade);
+}
+
+.context-accordion {
+  background: rgba(9, 12, 20, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+
+.context-accordion summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  user-select: none;
+}
+
+.confucius-chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 680px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.chat-msg {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  animation: fadeSlideIn 0.35s ease;
+}
+
+.chat-msg-confucius {
+  background: linear-gradient(170deg, rgba(22, 28, 46, 0.9), rgba(12, 15, 26, 0.95));
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-left: 3px solid var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--text-ivory);
+}
+
+.chat-msg-user {
+  background: rgba(46, 196, 182, 0.11);
+  border: 1px solid rgba(88, 209, 181, 0.36);
+  border-right: 3px solid var(--jade);
+  align-self: flex-end;
+  max-width: 88%;
+  font-size: 0.96rem;
+  color: #e6fff9;
+}
+
+.chat-msg-role {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-msg-user .chat-msg-role {
+  color: var(--jade);
+  justify-content: flex-end;
+}
+
+.confucius-h3 {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  color: var(--gold-bright);
+  margin: 18px 0 8px;
+  letter-spacing: 0.04em;
+}
+
+.confucius-h4 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--jade);
+  margin: 14px 0 6px;
+}
+
+.confucius-quote {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-left: 3px solid var(--gold-bright);
+  background: rgba(212, 175, 55, 0.08);
+  font-style: italic;
+  color: var(--gold-bright);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.confucius-list {
+  margin: 8px 0 12px;
+  padding-left: 22px;
+}
+
+.confucius-list li {
+  margin-bottom: 6px;
+}
+
+.confucius-divider {
+  border: none;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  margin: 16px 0;
+}
+
+.chat-msg-confucius p {
+  margin: 0 0 11px;
+}
+
+.chat-msg-confucius p:last-child {
+  margin-bottom: 0;
+}
+
+.thinking-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px dashed rgba(212, 175, 55, 0.45);
+  color: var(--gold-bright);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.incense-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.incense-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  animation: dotPulse 1.3s ease-in-out infinite;
+}
+
+.incense-dots span:nth-child(2) { animation-delay: 0.22s; }
+.incense-dots span:nth-child(3) { animation-delay: 0.44s; }
+
+.chat-input-bar {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.chat-input-bar textarea {
+  flex: 1;
+  min-height: 48px;
+  max-height: 130px;
+  padding: 11px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+}
+
+/* --- Panel del Libro Digitalizado en el Resultado --- */
+.book-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.book-tab-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  background: rgba(14, 19, 32, 0.8);
+  color: var(--text-warm);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.book-tab-btn.active {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.book-passage-scroll {
+  max-height: 790px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.book-block {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.book-block:last-child {
+  border-bottom: none;
+}
+
+.book-block-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+
+.book-oracle-quote {
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  font-style: italic;
+  color: var(--gold-bright);
+  padding: 14px 18px;
+  margin: 0 0 12px;
+  background: rgba(212, 175, 55, 0.07);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  line-height: 1.55;
+}
+
+.book-prose p {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.72;
+  color: var(--text-warm);
+  margin: 0 0 10px;
+}
+
+.book-line-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(14, 18, 31, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 12px;
+}
+
+.book-line-card.is-active-changing {
+  background: linear-gradient(145deg, rgba(46, 196, 182, 0.14), rgba(212, 175, 55, 0.11));
+  border: 1px solid var(--jade);
+  box-shadow: 0 0 22px rgba(88, 209, 181, 0.15);
+}
+
+.book-line-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.book-line-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--gold-bright);
+}
+
+.line-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mini-badge {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-mut {
+  background: rgba(88, 209, 181, 0.2);
+  color: #9fffe8;
+  border: 1px solid var(--jade);
+}
+
+.badge-gov {
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--gold-bright);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+/* ============================================================================
+   VISTA: EL LIBRO COMPLETO (64 HEXAGRAMAS + MATRIZ BAGUA 8x8)
+   ============================================================================ */
+.book-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 240px;
+  max-width: 440px;
+}
+
+.book-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.hex-catalog-list {
+  display: grid;
+  gap: 8px;
+  max-height: 760px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.hex-catalog-item {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 19, 32, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  color: var(--text-ivory);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+}
+
+.hex-catalog-item:hover,
+.hex-catalog-item.active {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.15);
+}
+
+.catalog-num {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  color: var(--gold);
+  width: 28px;
+}
+
+.catalog-glyph {
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--gold-bright);
+}
+
+.catalog-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.catalog-name {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: var(--text-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalog-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Matriz Bagua 8x8 */
+.bagua-matrix-wrap {
+  overflow-x: auto;
+  margin-bottom: 22px;
+}
+
+.bagua-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.bagua-table th, .bagua-table td {
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  padding: 8px 6px;
+}
+
+.bagua-table th {
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+}
+
+.bagua-cell-btn {
+  width: 100%;
+  background: rgba(14, 19, 32, 0.75);
+  border: none;
+  color: var(--text-warm);
+  padding: 6px 4px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.bagua-cell-btn:hover {
+  background: rgba(212, 175, 55, 0.26);
+  color: var(--gold-bright);
+}
+
+/* ============================================================================
+   VISTA: EXPLORADOR DE RUEDA CIRCULAR
+   ============================================================================ */
+.explorer-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 0.85fr);
+  gap: 28px;
+  align-items: center;
+}
+
+/* ============================================================================
+   MODAL DE CONFIGURACIÓN API
+   ============================================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.82);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 520px;
+}
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 20, 34, 0.96);
+  border: 1px solid var(--gold);
+  color: var(--text-ivory);
+  font-size: 0.88rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  animation: fadeSlideIn 0.3s ease;
+}
+
+.toast.is-error {
+  border-color: #e05a64;
+  color: #ffd4d8;
+}
+
+/* Scrollbar personalizada sutil */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(10, 13, 22, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.32);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.56);
+}
+
+/* ============================================================================
+   ANIMACIONES
+   ============================================================================ */
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes coinFlip3D {
+  0%   { transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(1); }
+  35%  { transform: translateY(-48px) rotateX(540deg) rotateY(180deg) scale(1.12); }
+  75%  { transform: translateY(-10px) rotateX(980deg) rotateY(360deg) scale(1.02); }
+  90%  { transform: translateY(4px) rotateX(1080deg) rotateY(360deg) scale(0.97); }
+  100% { transform: translateY(0) rotateX(1080deg) rotateY(360deg) scale(1); }
+}
+
+@keyframes lineGlowIn {
+  0%   { opacity: 0.2; transform: scaleX(0.84); }
+  65%  { opacity: 1; transform: scaleX(1.02); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes haloPulse {
+  0%, 100% { box-shadow: 0 0 24px rgba(212, 175, 55, 0.35); transform: scale(1); }
+  50%      { box-shadow: 0 0 46px rgba(88, 209, 181, 0.55), 0 0 28px rgba(244, 218, 136, 0.5); transform: scale(1.03); }
+}
+
+@keyframes dotPulse {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
+  40% { transform: scale(1.15); opacity: 1; }
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ============================================================================ */
+@media (max-width: 1060px) {
+  .cast-sanctum,
+  .result-grid,
+  .explorer-grid,
+  .book-layout,
+  .wash-layout {
+    grid-template-columns: 1fr;
+  }
+  .result-summary-banner {
+    grid-template-columns: 1fr;
+  }
+  .choice-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .main-content {
+    padding: 16px 12px 48px;
+  }
+  .mystic-card {
+    padding: 18px;
+  }
+  .quick-line-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hex-line-slot {
+    grid-template-columns: 52px 1fr 96px;
+  }
+  .volume-slider {
+    display: none;
+  }
+}
