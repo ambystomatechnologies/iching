@@ -107,12 +107,14 @@
   }
 
   function ensureAmbientAudio() {
-    if (audioStarted) return;
-    audioStarted = true;
-    AUDIO.init();
-    if (AUDIO.isMusicActive()) {
-      AUDIO.startAmbient();
+    if (audioStarted) {
+      if (AUDIO.isMusicActive() && !AUDIO.isAmbientPlaying) {
+        AUDIO.tryAutoStart();
+      }
+      return;
     }
+    audioStarted = true;
+    AUDIO.tryAutoStart();
     syncMusicIcon();
   }
 
@@ -1785,5 +1787,7 @@
     initStep4();
     initStep5();
     initBookLibrary();
+    // Iniciar música tibetana y china automáticamente al entrar (y desbloqueo inmediato al primer toque en móviles)
+    AUDIO.tryAutoStart();
   });
 })();

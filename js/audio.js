@@ -1,9 +1,10 @@
 /**
  * Motor de Audio Místico Tibetano y Chino Tradicional (Web Audio API)
- * Diseñado con síntesis aditiva cálida y orgánica (sin ondas cuadradas ni tonos de videojuego):
- *  - Cuencos tibetanos de bronce (parciales reales con batimiento binaural suave y reverberación de templo)
- *  - Guqin / cítara china de seda con filtro aterciopelado en escala pentatónica tradicional (Gong)
- *  - Efectos orgánicos: caída al agua, drenaje suave, bronce antiguo al caer y bambú natural
+ * Mezcla masterizada con presencia clara y cálida tanto en celular como en PC:
+ *  - Inicio automático al entrar (con desbloqueo instantáneo al primer toque en móviles)
+ *  - Cuencos tibetanos de bronce (parciales armónicos reales con batimiento binaural y reverberación de templo)
+ *  - Guqin / Guzheng de cuerdas de seda en escala pentatónica tradicional china (Gong en Re)
+ *  - Flauta Xiao de bambú y efectos orgánicos de agua, bronce antiguo y varillas
  */
 class MysticalAudioEngine {
   constructor() {
@@ -15,29 +16,30 @@ class MysticalAudioEngine {
 
     this.musicMuted = false; // Controlado por el ícono de instrumento chino en el header
     this.isAmbientPlaying = false;
-    this.volume = 0.65;
+    this.pendingAutoStart = false;
+    this.unlockBound = false;
+    this.volume = 0.96;
     this.musicTimer = null;
     this.bowlTimer = null;
     this.droneNodes = [];
     this.stepIndex = 0;
 
-    // Frecuencias graves/medias cálidas en escala pentatónica tradicional china (Re / D Gong)
-    // Mantenidas por debajo de 660 Hz para sonar serenas, profundas y jamás estridentes
+    // Registro medio-cálido pentatónico tradicional chino (D Gong) claramente audible en altavoces de celular
     this.guqinScale = [
-      146.83, // D3
-      164.81, // E3
-      185.00, // F#3
       220.00, // A3
       246.94, // B3
       293.66, // D4
       329.63, // E4
       369.99, // F#4
       440.00, // A4
-      493.88  // B4
+      493.88, // B4
+      587.33, // D5
+      659.25, // E5
+      739.99  // F#5
     ];
 
-    // Cuencos tibetanos (fundamentales profundas y meditativas)
-    this.tibetanBowls = [146.83, 185.00, 220.00, 293.66];
+    // Cuencos tibetanos en registro cálido y presente en cualquier altavoz
+    this.tibetanBowls = [220.00, 293.66, 329.63, 392.00, 440.00];
   }
 
   init() {
@@ -52,29 +54,29 @@ class MysticalAudioEngine {
 
     this.ctx = new AudioCtx();
 
-    // Compresor suave para evitar cualquier pico digital
+    // Compresor/limitador suave para volumen pleno y limpio sin distorsión
     const limiter = this.ctx.createDynamicsCompressor();
-    limiter.threshold.value = -16;
-    limiter.knee.value = 18;
-    limiter.ratio.value = 4;
+    limiter.threshold.value = -8;
+    limiter.knee.value = 12;
+    limiter.ratio.value = 3.5;
 
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = this.volume;
 
     this.musicGain = this.ctx.createGain();
-    this.musicGain.gain.value = this.musicMuted ? 0 : 0.72;
+    this.musicGain.gain.value = this.musicMuted ? 0 : 0.94;
 
     this.sfxGain = this.ctx.createGain();
-    this.sfxGain.gain.value = 0.88;
+    this.sfxGain.gain.value = 1.0;
 
-    // Reverberación cálida de monasterio tibetano (4.6 segundos, filtrada en graves/medios)
-    this.reverbNode = this._createTempleReverb(4.6, 2.3);
+    // Reverberación cálida de monasterio tibetano (3.8 segundos)
+    this.reverbNode = this._createTempleReverb(3.8, 2.2);
     const wetGain = this.ctx.createGain();
-    wetGain.gain.value = 0.58;
+    wetGain.gain.value = 0.56;
 
     const wetFilter = this.ctx.createBiquadFilter();
     wetFilter.type = "lowpass";
-    wetFilter.frequency.value = 1650;
+    wetFilter.frequency.value = 2400;
 
     this.musicGain.connect(this.masterGain);
     this.musicGain.connect(this.reverbNode);
@@ -97,11 +99,10 @@ class MysticalAudioEngine {
       const data = buf.getChannelData(ch);
       let last = 0;
       for (let i = 0; i < len; i++) {
-        // Suavizado tipo ruido rosa/marrón para una cola cálida de piedra y madera
         const white = Math.random() * 2 - 1;
-        last = (last + 0.08 * white) / 1.08;
+        last = (last + 0.1 * white) / 1.1;
         const env = Math.pow(1 - i / len, decay);
-        data[i] = last * env * 1.45;
+        data[i] = last * env * 1.65;
       }
     }
     const conv = this.ctx.createConvolver();
@@ -110,16 +111,90 @@ class MysticalAudioEngine {
   }
 
   /**
-   * Silencia o reactiva únicamente la música tradicional de fondo (ícono del instrumento).
+   * Intenta iniciar la música automáticamente al abrir la app.
+   * En navegadores que permiten autoplay suena al instante; en móviles con restricción
+   * de autoplay (Chrome/Safari) se desbloquea automáticamente al primer toque en cualquier lugar.
+   */
+  tryAutoStart() {
+    if (this.musicMuted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const launchNow = () => {
+      if (this.musicMuted || this.isAmbientPlaying) return;
+      if (this.ctx && this.ctx.state === "running") {
+        this.pendingAutoStart = false;
+        this._removeUnlockListeners();
+        this.startAmbient();
+      }
+    };
+
+    if (this.ctx.state === "running") {
+      launchNow();
+      return;
+    }
+
+    this.pendingAutoStart = true;
+    this._bindUnlockListeners(launchNow);
+    this.ctx.resume().then(launchNow).catch(() => {});
+  }
+
+  _bindUnlockListeners(onUnlocked) {
+    if (this.unlockBound) return;
+    this.unlockBound = true;
+
+    this._unlockHandler = (ev) => {
+      if (ev && ev.target && ev.target.closest && ev.target.closest("#btn-toggle-music")) {
+        return;
+      }
+      if (this.musicMuted) {
+        this._removeUnlockListeners();
+        return;
+      }
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === "running") {
+        onUnlocked();
+      } else {
+        this.ctx.resume().then(onUnlocked).catch(() => {});
+      }
+    };
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, this._unlockHandler, { capture: true, passive: true });
+    });
+  }
+
+  _removeUnlockListeners() {
+    if (!this.unlockBound || !this._unlockHandler) return;
+    this.unlockBound = false;
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+      window.removeEventListener(evt, this._unlockHandler, { capture: true });
+    });
+    this._unlockHandler = null;
+  }
+
+  /**
+   * Silencia o reactiva únicamente la música tradicional de fondo (ícono del instrumento chino).
    */
   toggleMusic() {
     this.init();
     this.musicMuted = !this.musicMuted;
+    if (this.musicMuted) {
+      this.pendingAutoStart = false;
+      this._removeUnlockListeners();
+    }
     if (this.musicGain && this.ctx) {
-      this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.72, this.ctx.currentTime, 0.35);
+      this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.94, this.ctx.currentTime, 0.22);
     }
     if (!this.musicMuted && !this.isAmbientPlaying) {
-      this.startAmbient();
+      if (this.ctx && this.ctx.state === "running") {
+        this.startAmbient();
+      } else if (this.ctx) {
+        this.ctx.resume().then(() => {
+          if (!this.musicMuted && !this.isAmbientPlaying) this.startAmbient();
+        }).catch(() => {});
+      }
     }
     return !this.musicMuted;
   }
@@ -131,10 +206,28 @@ class MysticalAudioEngine {
   startAmbient() {
     this.init();
     if (!this.ctx || this.isAmbientPlaying || this.musicMuted) return;
+    if (this.ctx.state !== "running") {
+      this.tryAutoStart();
+      return;
+    }
     this.isAmbientPlaying = true;
     this._startOmDrone();
-    this._scheduleTibetanBowl();
-    this._scheduleGuqinPhrase();
+
+    // Bienvenida inmediata y claramente audible: cuenco tibetano + arpegio suave de Guqin
+    this._playTibetanBowl(293.66, 0.34, 9.2, this.musicGain, 0.18);
+    setTimeout(() => {
+      if (this.isAmbientPlaying && !this.musicMuted) {
+        this._playGuqinSilkPluck(440.0, 0.28, 5.2, true);
+      }
+    }, 450);
+    setTimeout(() => {
+      if (this.isAmbientPlaying && !this.musicMuted) {
+        this._playGuqinSilkPluck(587.33, 0.24, 5.0, false);
+      }
+    }, 1150);
+
+    this.bowlTimer = setTimeout(() => this._scheduleTibetanBowl(), 6800);
+    this.musicTimer = setTimeout(() => this._scheduleGuqinPhrase(), 2400);
   }
 
   stopAmbient() {
@@ -148,15 +241,15 @@ class MysticalAudioEngine {
   }
 
   /**
-   * Colchón armónico tibetano ultra suave (quinta justa D2 + A2 con respiración lenta)
+   * Colchón armónico tibetano cálido y presente (con armónicos medios claros en celular)
    */
   _startOmDrone() {
     if (!this.ctx) return;
     const layers = [
-      { f: 73.42, a: 0.055, lfo: 0.055 }, // D2
-      { f: 73.75, a: 0.035, lfo: 0.042 }, // batimiento binaural cálido
-      { f: 110.0, a: 0.038, lfo: 0.068 }, // A2
-      { f: 146.83, a: 0.022, lfo: 0.05 }  // D3
+      { f: 146.83, a: 0.095, lfo: 0.05 },  // D3
+      { f: 147.45, a: 0.065, lfo: 0.062 }, // batimiento binaural tibetano
+      { f: 220.00, a: 0.085, lfo: 0.044 }, // A3 (quinta justa muy clara en celular)
+      { f: 293.66, a: 0.055, lfo: 0.072 }  // D4 luminoso
     ];
     layers.forEach((ly) => {
       const osc = this.ctx.createOscillator();
@@ -169,12 +262,12 @@ class MysticalAudioEngine {
       osc.frequency.value = ly.f;
 
       lp.type = "lowpass";
-      lp.frequency.value = 260;
+      lp.frequency.value = 720;
 
       g.gain.value = ly.a;
       lfo.type = "sine";
       lfo.frequency.value = ly.lfo;
-      lfoGain.gain.value = ly.a * 0.45;
+      lfoGain.gain.value = ly.a * 0.42;
 
       lfo.connect(lfoGain);
       lfoGain.connect(g.gain);
@@ -189,26 +282,25 @@ class MysticalAudioEngine {
   }
 
   /**
-   * Sintetiza un Cuenco Tibetano de bronce auténtico:
-   * parciales inarmónicos reales (1.0, 2.756, 5.404) con doble batimiento lento y cola muy larga.
+   * Cuenco Tibetano de bronce auténtico con presencia plena y resonancia cálida.
    */
-  _playTibetanBowl(baseFreq, gainScale = 0.14, duration = 9.5, destination = null, softAttack = 0.45) {
+  _playTibetanBowl(baseFreq, gainScale = 0.28, duration = 9.0, destination = null, softAttack = 0.28) {
     if (!this.ctx) return;
     const dest = destination || this.musicGain;
     const now = this.ctx.currentTime;
 
     const partials = [
       { ratio: 1.0,   detuneHz: 0.0,  amp: 1.00, dur: duration },
-      { ratio: 1.0,   detuneHz: 0.85, amp: 0.55, dur: duration * 0.92 },
-      { ratio: 2.756, detuneHz: 0.0,  amp: 0.28, dur: duration * 0.62 },
-      { ratio: 2.756, detuneHz: 1.4,  amp: 0.16, dur: duration * 0.55 },
-      { ratio: 5.404, detuneHz: 0.0,  amp: 0.06, dur: duration * 0.30 }
+      { ratio: 1.0,   detuneHz: 0.95, amp: 0.60, dur: duration * 0.92 },
+      { ratio: 2.756, detuneHz: 0.0,  amp: 0.34, dur: duration * 0.65 },
+      { ratio: 2.756, detuneHz: 1.5,  amp: 0.20, dur: duration * 0.56 },
+      { ratio: 5.404, detuneHz: 0.0,  amp: 0.08, dur: duration * 0.30 }
     ];
 
     const lp = this.ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.setValueAtTime(Math.min(1800, baseFreq * 6.5), now);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(320, baseFreq * 2.2), now + duration * 0.7);
+    lp.frequency.setValueAtTime(Math.min(2800, baseFreq * 7.2), now);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(480, baseFreq * 2.4), now + duration * 0.72);
     lp.connect(dest);
 
     partials.forEach((p) => {
@@ -220,7 +312,7 @@ class MysticalAudioEngine {
       const peak = gainScale * p.amp;
       env.gain.setValueAtTime(0.0001, now);
       env.gain.linearRampToValueAtTime(peak, now + softAttack);
-      env.gain.exponentialRampToValueAtTime(peak * 0.38, now + p.dur * 0.35);
+      env.gain.exponentialRampToValueAtTime(peak * 0.42, now + p.dur * 0.35);
       env.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
 
       osc.connect(env);
@@ -231,23 +323,23 @@ class MysticalAudioEngine {
   }
 
   /**
-   * Cuerda de seda de Guqin tradicional (cálida, aterciopelada, con deslizamiento suave).
+   * Cuerda de seda de Guqin / Guzheng tradicional (cálida, clara y presente).
    */
-  _playGuqinSilkPluck(freq, amp = 0.11, duration = 5.4, slide = false) {
+  _playGuqinSilkPluck(freq, amp = 0.28, duration = 5.2, slide = false) {
     if (!this.ctx || this.musicMuted) return;
     const now = this.ctx.currentTime;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(1150, freq * 3.8), now);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.15), now + duration * 0.75);
+    filter.frequency.setValueAtTime(Math.min(2450, freq * 4.6), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.45), now + duration * 0.72);
     filter.connect(this.musicGain);
 
-    // Solo senoidales suaves (fundamental + 2º y 3º armónico tenues) -> cero aspereza digital
     const harmonics = [
-      { mult: 1, gain: 1.0 },
-      { mult: 2, gain: 0.24 },
-      { mult: 3, gain: 0.07 }
+      { mult: 1, gain: 1.00 },
+      { mult: 2, gain: 0.36 },
+      { mult: 3, gain: 0.14 },
+      { mult: 4, gain: 0.05 }
     ];
 
     harmonics.forEach((h) => {
@@ -257,17 +349,17 @@ class MysticalAudioEngine {
 
       const targetF = freq * h.mult;
       if (slide) {
-        osc.frequency.setValueAtTime(targetF * 0.94, now);
-        osc.frequency.exponentialRampToValueAtTime(targetF, now + 0.28);
+        osc.frequency.setValueAtTime(targetF * 0.945, now);
+        osc.frequency.exponentialRampToValueAtTime(targetF, now + 0.22);
       } else {
         osc.frequency.setValueAtTime(targetF, now);
       }
 
       const peak = amp * h.gain;
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peak, now + 0.045);
-      env.gain.exponentialRampToValueAtTime(peak * 0.30, now + 0.85);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + duration / h.mult);
+      env.gain.linearRampToValueAtTime(peak, now + 0.025);
+      env.gain.exponentialRampToValueAtTime(peak * 0.34, now + 0.78);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + duration / Math.sqrt(h.mult));
 
       osc.connect(env);
       env.connect(filter);
@@ -277,13 +369,14 @@ class MysticalAudioEngine {
   }
 
   /**
-   * Flauta Xiao china de bambú (sonido grave, aéreo y contemplativo)
+   * Flauta Xiao china de bambú (cálida, melodiosa y claramente audible)
    */
-  _playXiaoFlute(freq, duration = 5.2, amp = 0.045) {
+  _playXiaoFlute(freq, duration = 5.0, amp = 0.13) {
     if (!this.ctx || this.musicMuted) return;
     const now = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
     const vib = this.ctx.createOscillator();
     const vibGain = this.ctx.createGain();
     const env = this.ctx.createGain();
@@ -291,29 +384,38 @@ class MysticalAudioEngine {
 
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq * 0.985, now);
-    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.55);
+    osc.frequency.exponentialRampToValueAtTime(freq, now + 0.45);
+
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    const g2 = this.ctx.createGain();
+    g2.gain.value = 0.18;
 
     vib.type = "sine";
-    vib.frequency.value = 3.8;
-    vibGain.gain.value = freq * 0.006;
+    vib.frequency.value = 4.1;
+    vibGain.gain.value = freq * 0.007;
     vib.connect(vibGain);
     vibGain.connect(osc.frequency);
 
     lp.type = "lowpass";
-    lp.frequency.value = 920;
+    lp.frequency.value = 1450;
 
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(amp, now + 1.35);
-    env.gain.linearRampToValueAtTime(amp * 0.72, now + duration - 1.4);
+    env.gain.linearRampToValueAtTime(amp, now + 1.1);
+    env.gain.linearRampToValueAtTime(amp * 0.78, now + duration - 1.2);
     env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(lp);
+    osc2.connect(g2);
+    g2.connect(lp);
     lp.connect(env);
     env.connect(this.musicGain);
 
     osc.start(now);
+    osc2.start(now);
     vib.start(now);
     osc.stop(now + duration + 0.1);
+    osc2.stop(now + duration + 0.1);
     vib.stop(now + duration + 0.1);
   }
 
@@ -321,35 +423,47 @@ class MysticalAudioEngine {
     if (!this.isAmbientPlaying) return;
     if (!this.musicMuted) {
       const f = this.tibetanBowls[Math.floor(Math.random() * this.tibetanBowls.length)];
-      this._playTibetanBowl(f, 0.105, 10.5, this.musicGain, 0.75);
+      this._playTibetanBowl(f, 0.27, 9.8, this.musicGain, 0.45);
     }
-    this.bowlTimer = setTimeout(() => this._scheduleTibetanBowl(), 9500 + Math.random() * 6500);
+    this.bowlTimer = setTimeout(() => this._scheduleTibetanBowl(), 7200 + Math.random() * 4800);
   }
 
   _scheduleGuqinPhrase() {
     if (!this.isAmbientPlaying) return;
     const phrases = [
-      [5, 3, 2, 0],
-      [7, 5, 3, 4],
-      [3, 5, 6, 5],
-      [0, 2, 3, 5]
+      [2, 5, 7, 6, 4, 2],
+      [7, 8, 9, 7, 5, 6],
+      [4, 5, 7, 5, 3, 2],
+      [0, 2, 4, 5, 7, 5]
     ];
-    const phrase = phrases[Math.floor(this.stepIndex / 4) % phrases.length];
-    const note = this.guqinScale[phrase[this.stepIndex % 4]];
+    const phrase = phrases[Math.floor(this.stepIndex / 6) % phrases.length];
+    const note = this.guqinScale[phrase[this.stepIndex % 6]];
 
     if (!this.musicMuted) {
-      this._playGuqinSilkPluck(note, 0.095, 5.6, Math.random() < 0.45);
-      if (this.stepIndex % 7 === 3) {
+      this._playGuqinSilkPluck(note, 0.26, 5.2, Math.random() < 0.42);
+
+      // Acompañamiento suave en registro grave cada 3 notas
+      if (this.stepIndex % 3 === 0) {
+        const bass = this.guqinScale[phrase[this.stepIndex % 6] % 4];
         setTimeout(() => {
           if (this.isAmbientPlaying && !this.musicMuted) {
-            this._playXiaoFlute(note * 1.0, 5.0, 0.042);
+            this._playGuqinSilkPluck(bass, 0.18, 5.6, false);
           }
-        }, 1200);
+        }, 360);
+      }
+
+      // Flauta Xiao tradicional cada 5 pasos
+      if (this.stepIndex % 5 === 2) {
+        setTimeout(() => {
+          if (this.isAmbientPlaying && !this.musicMuted) {
+            this._playXiaoFlute(note, 4.8, 0.125);
+          }
+        }, 700);
       }
     }
 
     this.stepIndex++;
-    this.musicTimer = setTimeout(() => this._scheduleGuqinPhrase(), 3400 + Math.random() * 2800);
+    this.musicTimer = setTimeout(() => this._scheduleGuqinPhrase(), 2000 + Math.random() * 1400);
   }
 
   /* =========================================================================
@@ -363,39 +477,34 @@ class MysticalAudioEngine {
     let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < len; i++) {
       const w = Math.random() * 2 - 1;
-      // Filtro rosa cálido (suena como agua real, no estática aguda)
       b0 = 0.997 * b0 + w * 0.029;
       b1 = 0.985 * b1 + w * 0.032;
       b2 = 0.950 * b2 + w * 0.048;
-      data[i] = (b0 + b1 + b2 + w * 0.015) * 1.4;
+      data[i] = (b0 + b1 + b2 + w * 0.015) * 1.9;
     }
     return buf;
   }
 
-  /**
-   * Inmersión y lavado suave en el cuenco de agua sagrada
-   */
   playWaterPlunge() {
     this.init();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
 
-    // 1. Chapoteo orgánico de inmersión (ruido rosa filtrado con barrido grave-medio)
     const dur = 1.65;
     const src = this.ctx.createBufferSource();
     src.buffer = this._createSmoothNoiseBuffer(dur);
 
     const bp = this.ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.setValueAtTime(340, now);
-    bp.frequency.exponentialRampToValueAtTime(920, now + 0.25);
-    bp.frequency.exponentialRampToValueAtTime(420, now + dur);
-    bp.Q.value = 1.3;
+    bp.frequency.setValueAtTime(380, now);
+    bp.frequency.exponentialRampToValueAtTime(1050, now + 0.25);
+    bp.frequency.exponentialRampToValueAtTime(460, now + dur);
+    bp.Q.value = 1.2;
 
     const env = this.ctx.createGain();
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.42, now + 0.09);
-    env.gain.exponentialRampToValueAtTime(0.18, now + 0.65);
+    env.gain.linearRampToValueAtTime(0.68, now + 0.08);
+    env.gain.exponentialRampToValueAtTime(0.32, now + 0.65);
     env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(bp);
@@ -403,28 +512,24 @@ class MysticalAudioEngine {
     env.connect(this.sfxGain);
     src.start(now);
 
-    // 2. Suaves burbujas orgánicas graves de inmersión
     [0.08, 0.24, 0.45, 0.72].forEach((delay, idx) => {
       const t = now + delay;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      const f0 = 240 + idx * 45 + Math.random() * 50;
+      const f0 = 280 + idx * 55 + Math.random() * 60;
       osc.type = "sine";
       osc.frequency.setValueAtTime(f0, t);
-      osc.frequency.exponentialRampToValueAtTime(f0 * 1.65, t + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 1.68, t + 0.11);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.065, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      g.gain.linearRampToValueAtTime(0.15, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
       osc.connect(g);
       g.connect(this.sfxGain);
       osc.start(t);
-      osc.stop(t + 0.16);
+      osc.stop(t + 0.17);
     });
   }
 
-  /**
-   * Sonido sereno del cuenco vaciándose lentamente
-   */
   playWaterDrain() {
     this.init();
     if (!this.ctx) return;
@@ -435,13 +540,13 @@ class MysticalAudioEngine {
 
     const bp = this.ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.setValueAtTime(680, now);
-    bp.frequency.exponentialRampToValueAtTime(240, now + dur);
-    bp.Q.value = 1.8;
+    bp.frequency.setValueAtTime(760, now);
+    bp.frequency.exponentialRampToValueAtTime(280, now + dur);
+    bp.Q.value = 1.6;
 
     const env = this.ctx.createGain();
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.26, now + 0.22);
+    env.gain.linearRampToValueAtTime(0.46, now + 0.2);
     env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(bp);
@@ -454,37 +559,29 @@ class MysticalAudioEngine {
     this.playWaterPlunge();
   }
 
-  /**
-   * Cuenco tibetano luminoso al culminar la purificación
-   */
   playPurifiedChime() {
     this.init();
     if (!this.ctx) return;
-    this._playTibetanBowl(293.66, 0.16, 6.2, this.sfxGain, 0.06);
+    this._playTibetanBowl(329.63, 0.36, 6.2, this.sfxGain, 0.04);
   }
 
-  /**
-   * Lanzamiento realista de 3 monedas de bronce antiguo cayendo y asentándose sobre tela/madera
-   */
   playCoinToss() {
     this.init();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
 
-    // 3 caídas + 3 rebotes suaves + giro final asentándose
     const hits = [
-      { t: 0.12, amp: 0.11, f: 1180, d: 0.18 },
-      { t: 0.24, amp: 0.10, f: 1360, d: 0.16 },
-      { t: 0.36, amp: 0.12, f: 1090, d: 0.19 },
-      { t: 0.58, amp: 0.075, f: 1240, d: 0.13 },
-      { t: 0.72, amp: 0.065, f: 1410, d: 0.12 },
-      { t: 0.88, amp: 0.05,  f: 1150, d: 0.11 },
-      { t: 1.02, amp: 0.035, f: 1290, d: 0.09 }
+      { t: 0.12, amp: 0.24, f: 1180, d: 0.19 },
+      { t: 0.24, amp: 0.22, f: 1360, d: 0.17 },
+      { t: 0.36, amp: 0.26, f: 1090, d: 0.20 },
+      { t: 0.58, amp: 0.17, f: 1240, d: 0.14 },
+      { t: 0.72, amp: 0.14, f: 1410, d: 0.13 },
+      { t: 0.88, amp: 0.11, f: 1150, d: 0.12 },
+      { t: 1.02, amp: 0.08, f: 1290, d: 0.10 }
     ];
 
     hits.forEach((h) => {
       const t = now + h.t;
-      // Cuerpo cálido de bronce (parciales inarmónicos filtrados)
       [1.0, 1.58, 2.24].forEach((ratio, idx) => {
         const osc = this.ctx.createOscillator();
         const env = this.ctx.createGain();
@@ -494,12 +591,12 @@ class MysticalAudioEngine {
         osc.frequency.setValueAtTime(h.f * ratio + (Math.random() * 25 - 12), t);
 
         lp.type = "lowpass";
-        lp.frequency.value = 2200;
+        lp.frequency.value = 2600;
 
-        const a = h.amp / (idx + 1.2);
+        const a = h.amp / (idx + 1.15);
         env.gain.setValueAtTime(0.0001, t);
-        env.gain.linearRampToValueAtTime(a, t + 0.006);
-        env.gain.exponentialRampToValueAtTime(0.0001, t + h.d / (idx * 0.5 + 1));
+        env.gain.linearRampToValueAtTime(a, t + 0.005);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + h.d / (idx * 0.45 + 1));
 
         osc.connect(lp);
         lp.connect(env);
@@ -508,15 +605,14 @@ class MysticalAudioEngine {
         osc.stop(t + h.d + 0.05);
       });
 
-      // Suave golpe sordo contra el paño / madera
       const thud = this.ctx.createOscillator();
       const tg = this.ctx.createGain();
       thud.type = "sine";
-      thud.frequency.setValueAtTime(160, t);
-      thud.frequency.exponentialRampToValueAtTime(58, t + 0.065);
+      thud.frequency.setValueAtTime(190, t);
+      thud.frequency.exponentialRampToValueAtTime(68, t + 0.07);
       tg.gain.setValueAtTime(0.0001, t);
-      tg.gain.linearRampToValueAtTime(h.amp * 0.55, t + 0.005);
-      tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+      tg.gain.linearRampToValueAtTime(h.amp * 0.65, t + 0.005);
+      tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
       thud.connect(tg);
       tg.connect(this.sfxGain);
       thud.start(t);
@@ -524,9 +620,6 @@ class MysticalAudioEngine {
     });
   }
 
-  /**
-   * Crujido natural y cálido de varillas de bambú / milenrama separándose
-   */
   playStalkShuffle() {
     this.init();
     if (!this.ctx) return;
@@ -534,18 +627,18 @@ class MysticalAudioEngine {
 
     for (let i = 0; i < 5; i++) {
       const t = now + i * 0.11 + Math.random() * 0.03;
-      const dur = 0.09;
+      const dur = 0.095;
       const src = this.ctx.createBufferSource();
       src.buffer = this._createSmoothNoiseBuffer(dur);
 
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = 620 + Math.random() * 480;
-      bp.Q.value = 2.8;
+      bp.frequency.value = 680 + Math.random() * 520;
+      bp.Q.value = 2.4;
 
       const env = this.ctx.createGain();
       env.gain.setValueAtTime(0.001, t);
-      env.gain.linearRampToValueAtTime(0.24, t + 0.015);
+      env.gain.linearRampToValueAtTime(0.46, t + 0.015);
       env.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
       src.connect(bp);
@@ -553,58 +646,45 @@ class MysticalAudioEngine {
       env.connect(this.sfxGain);
       src.start(t);
 
-      // Golpecito de madera hueca de bambú
       const wood = this.ctx.createOscillator();
       const wg = this.ctx.createGain();
       wood.type = "sine";
-      wood.frequency.setValueAtTime(420 + Math.random() * 140, t);
-      wood.frequency.exponentialRampToValueAtTime(210, t + 0.045);
+      wood.frequency.setValueAtTime(460 + Math.random() * 140, t);
+      wood.frequency.exponentialRampToValueAtTime(220, t + 0.05);
       wg.gain.setValueAtTime(0.0001, t);
-      wg.gain.linearRampToValueAtTime(0.06, t + 0.005);
-      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      wg.gain.linearRampToValueAtTime(0.16, t + 0.005);
+      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
       wood.connect(wg);
       wg.connect(this.sfxGain);
       wood.start(t);
-      wood.stop(t + 0.07);
+      wood.stop(t + 0.075);
     }
   }
 
-  /**
-   * Revelación de cada línea con cuenco tibetano sereno (resonancia doble si es mutante)
-   */
   playLineReveal(isChanging = false) {
     this.init();
     if (!this.ctx) return;
     if (isChanging) {
-      this._playTibetanBowl(220.0, 0.15, 5.2, this.sfxGain, 0.04);
-      setTimeout(() => this._playTibetanBowl(329.63, 0.11, 4.6, this.sfxGain, 0.06), 140);
+      this._playTibetanBowl(293.66, 0.34, 5.4, this.sfxGain, 0.03);
+      setTimeout(() => this._playTibetanBowl(440.0, 0.26, 4.8, this.sfxGain, 0.05), 140);
     } else {
-      this._playTibetanBowl(185.0, 0.13, 3.8, this.sfxGain, 0.04);
+      this._playTibetanBowl(246.94, 0.30, 4.0, this.sfxGain, 0.03);
     }
   }
 
-  /**
-   * Gran Gong profundo de monasterio tibetano/chino al completar el hexagrama
-   */
   playGong() {
     this.init();
     if (!this.ctx) return;
-    this._playTibetanBowl(110.0, 0.24, 8.2, this.sfxGain, 0.05);
-    setTimeout(() => this._playTibetanBowl(164.81, 0.12, 6.8, this.sfxGain, 0.12), 90);
+    this._playTibetanBowl(146.83, 0.44, 8.2, this.sfxGain, 0.04);
+    setTimeout(() => this._playTibetanBowl(220.0, 0.28, 7.0, this.sfxGain, 0.09), 90);
   }
 
-  /**
-   * Toque sereno de pequeño cuenco de meditación (para transiciones / mensajes)
-   */
   playBell() {
     this.init();
     if (!this.ctx) return;
-    this._playTibetanBowl(293.66, 0.09, 2.8, this.sfxGain, 0.025);
+    this._playTibetanBowl(329.63, 0.22, 2.9, this.sfxGain, 0.02);
   }
 
-  /**
-   * Susurro muy tenue de cuerda de seda al pasar por la rueda
-   */
   playWheelTick(index = 0) {
     if (!this.ctx || this.ctx.state !== "running") return;
     const now = this.ctx.currentTime;
@@ -617,7 +697,7 @@ class MysticalAudioEngine {
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, now);
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.022, now + 0.02);
+    env.gain.linearRampToValueAtTime(0.06, now + 0.015);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
     osc.connect(env);
     env.connect(this.sfxGain);
