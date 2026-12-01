@@ -643,15 +643,17 @@ body {
 }
 
 .method-tag {
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(88, 209, 181, 0.14);
-  color: var(--jade);
-  border: 1px solid rgba(88, 209, 181, 0.35);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.84rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .method-desc {
