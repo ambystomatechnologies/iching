@@ -72,6 +72,7 @@
     bookShowingGuide: false
   };
 
+  let homeWheel = null;
   let ritualWheel = null;
   let resultWheel = null;
   let explorerWheel = null;
@@ -252,6 +253,11 @@
       btn.classList.toggle("active", btn.dataset.view === viewName);
     });
 
+    const lotusBar = $("lotus-sticky-bar");
+    if (lotusBar) {
+      lotusBar.classList.toggle("is-hidden", viewName !== "ritual");
+    }
+
     if (viewName === "wheel" && !explorerWheel) {
       initExplorerWheel();
     }
@@ -323,9 +329,71 @@
   }
 
   /* =========================================================================
-     PASO 1: ELECCIÓN DE CAMINO Y MÉTODO
+     PASO 1: RUEDA INICIAL INTERACTIVA + ELECCIÓN DE CAMINO Y MÉTODO
      ========================================================================= */
+  function initHomeWheel() {
+    const mount = $("home-wheel-container");
+    const preview = $("home-wheel-preview");
+    if (!mount || !preview) return;
+
+    let selectedHex = null;
+
+    const renderHomeSymbol = (hex, isLocked = false) => {
+      if (!hex) return;
+      const up = TRIGRAMS[hex.upperTrigram];
+      const lo = TRIGRAMS[hex.lowerTrigram];
+      const shortQuote = hex.judgment.quote.length > 150
+        ? hex.judgment.quote.slice(0, 148) + "…"
+        : hex.judgment.quote;
+
+      preview.innerHTML = `
+        <div class="home-wheel-card-row">
+          ${buildHexagramSvg(hex.binary, null, "#f4da88")}
+          <div style="min-width:0; flex:1;">
+            <div style="font-family:var(--font-display); font-size:1.02rem; color:var(--gold-bright); line-height:1.25;">
+              #${hex.number} ${escapeHtml(hex.name)} <span style="font-family:var(--font-hanzi); color:var(--gold);">${escapeHtml(hex.hanzi)}</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+              ${escapeHtml(hex.pinyin)} · ${up.unicode} ${escapeHtml(up.element)} sobre ${lo.unicode} ${escapeHtml(lo.element)}
+            </div>
+            <p class="home-wheel-quote">${escapeHtml(shortQuote)}</p>
+          </div>
+        </div>
+        ${isLocked ? `
+          <div class="home-wheel-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-home-wheel-open-book">📖 Leer completo en el Libro</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-home-wheel-clear">↺ Ver toda la rueda</button>
+          </div>` : ""}`;
+
+      if (isLocked) {
+        $("btn-home-wheel-open-book")?.addEventListener("click", () => window.openHexagramInBook(hex.number));
+        $("btn-home-wheel-clear")?.addEventListener("click", () => {
+          selectedHex = null;
+          homeWheel.reset();
+          preview.innerHTML = `<span class="home-wheel-hint">✦ Toca cualquier símbolo de la rueda circular para contemplar su significado</span>`;
+        });
+      }
+    };
+
+    homeWheel = new window.IChingWheel(mount, {
+      interactive: true,
+      onHoverHexagram: (hex) => {
+        if (hex && !selectedHex) renderHomeSymbol(hex, false);
+      },
+      onSelectHexagram: (hex) => {
+        if (!hex) return;
+        ensureAmbientAudio();
+        selectedHex = hex;
+        homeWheel.setProgress(hex.binary, null);
+        AUDIO.playBell();
+        renderHomeSymbol(hex, true);
+      }
+    });
+  }
+
   function initStep1() {
+    initHomeWheel();
+
     document.querySelectorAll(".method-option").forEach((btn) => {
       btn.addEventListener("click", () => {
         ensureAmbientAudio();
